@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disposition-Simulator: Tourenplanung &amp; Laderaum · RFS Spedition</title>
+<style>
+:root{--navy:#16324f;--navy2:#24527e;--acc:#e07a1f;--bg:#f3f5f8;--ink:#1d2733;--mut:#5d6b7a;--ok:#2e7d32;--bad:#c62828;--warn:#b26a00;--line:#d9e0e8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--navy);color:#fff;padding:14px 18px}
+header small{opacity:.8;display:block;font-size:.78rem}
+header h1{margin:4px 0 0;font-size:1.35rem}
+nav{display:flex;gap:6px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;overflow-x:auto}
+nav button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:20px;font-size:.95rem;cursor:pointer;white-space:nowrap;color:var(--ink)}
+nav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{max-width:1150px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px;color:var(--navy)}
+h3{font-size:1rem;margin:12px 0 6px;color:var(--navy)}
+input,select{font-size:1rem;padding:7px;border:1px solid var(--line);border-radius:6px;background:#fff}
+input[type=number]{width:90px}
+.btn{border:0;background:var(--navy);color:#fff;padding:9px 14px;border-radius:8px;font-size:.92rem;cursor:pointer;margin:2px}
+.btn.sec{background:#e8eef5;color:var(--navy)}
+.btn.acc{background:var(--acc)}
+.btn.grn{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.mis{display:flex;gap:8px;flex-wrap:wrap}
+.mis button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;text-align:left;font-size:.9rem;color:var(--ink)}
+.mis button.on{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
+.mis b{display:block}
+.lvl{display:inline-block;font-weight:700;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:.8rem;margin-right:4px}
+.lB{background:#2e7d32}.lS{background:#24527e}.lP{background:#8e24aa}
+.box{border-left:4px solid var(--acc);background:#fff7ef;padding:10px 12px;border-radius:6px;margin-top:10px;font-size:.92rem}
+.box.blue{border-color:var(--navy2);background:#eef4fb}
+.box.green{border-color:var(--ok);background:#edf7ee}
+.box.red{border-color:var(--bad);background:#fdeeee}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+td,th{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+th{background:#eef2f7}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.warn{color:var(--warn);font-weight:600}
+.grid2{display:grid;gap:14px}
+@media(min-width:900px){.grid2{grid-template-columns:1.25fr 1fr}}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.kpi div{background:#f4f7fb;border-radius:10px;padding:8px 10px}
+.kpi b{display:block;font-size:1.15rem;color:var(--navy)}
+.kpi span{font-size:.78rem;color:var(--mut)}
+.bar{height:10px;background:#e3e9f0;border-radius:6px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--navy2)}
+.bar i.w{background:var(--warn)}.bar i.r{background:var(--bad)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.acts fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0}
+.acts legend{font-size:.8rem;color:var(--mut);padding:0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--mut);margin:6px 0}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+svg{width:100%;height:auto;display:block;touch-action:none}
+.hidden{display:none}
+.q{border-top:1px dashed var(--line);padding:8px 0}
+.q label{display:block;margin:3px 0;cursor:pointer}
+.fb{font-size:.9rem;margin-top:4px}
+.ship{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.ship.on{box-shadow:0 0 0 2px var(--navy) inset}
+.ship .sw{width:18px;height:18px;border-radius:4px;flex:none}
+.ship small{color:var(--mut);display:block}
+.amp{font-size:1.1rem;font-weight:700;padding:10px;border-radius:8px;margin-top:8px}
+.amp.g{background:#e3f4e4;color:#1b5e20}.amp.y{background:#fff4d6;color:#7a5200}.amp.r{background:#fde3e3;color:#8e1b1b}
+footer{text-align:center;color:var(--mut);font-size:.78rem;padding:20px}
+.small{font-size:.82rem;color:var(--mut)}
+ul.tight{margin:4px 0;padding-left:20px}
+</style>
+</head>
+<body>
+<header>
+  <small>Robert-Franck-Schule · Kaufmann/Kauffrau für Spedition und Logistikdienstleistung · LF 4/5 · 1. AJ (Themen Lkw-Verkehr, Lenk- und Ruhezeiten, Laderaum)</small>
+  <h1>Disposition-Simulator der Robert-Franck-Spedition</h1>
+</header>
+<nav>
+  <button data-v="tour" class="on">🚛 Tourenplaner (Lenkzeiten)</button>
+  <button data-v="load">📦 Laderaum-Planer</button>
+  <button data-v="week">📅 Wochencheck</button>
+  <button data-v="info">📘 Regeln &amp; Hilfe</button>
+</nav>
+<main>
+
+<!-- ===================== TOURENPLANER ===================== -->
+<section id="v-tour">
+  <div class="card">
+    <h2>Auftrag wählen</h2>
+    <div class="mis" id="tMis"></div>
+    <div id="tBrief" class="box blue"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Tätigkeit anhängen</h2>
+      <div class="acts">
+        <fieldset><legend>🚛 Lenken (60 km/h = 1 km je Minute)</legend>
+          <button class="btn" id="aDriveStop">bis zum nächsten Halt</button>
+          <input type="number" id="aDriveMin" min="1" value="60"> min <button class="btn" id="aDrive">lenken</button>
+        </fieldset>
+        <fieldset><legend>☕ Fahrtunterbrechung (frei verfügbar)</legend>
+          <button class="btn grn" data-br="15">15</button><button class="btn grn" data-br="30">30</button><button class="btn grn" data-br="45">45 min</button>
+          <input type="number" id="aBrMin" min="1" value="60"> <button class="btn grn" id="aBr">min</button>
+        </fieldset>
+        <fieldset><legend>🔧 Arbeit</legend>
+          <button class="btn acc" id="aWork">Be-/Entladen am Halt</button>
+          <input type="number" id="aOthMin" min="1" value="15"> <button class="btn acc" id="aOth">sonstige Arbeit</button>
+        </fieldset>
+        <fieldset><legend>⏳ Warten an der Rampe (Fahrer muss verfügbar sein)</legend>
+          <input type="number" id="aAvMin" min="1" value="30"> <button class="btn sec" id="aAv">min warten</button>
+        </fieldset>
+        <fieldset><legend>🛏 Tägliche Ruhezeit</legend>
+          <button class="btn sec" data-rest="660">11 h</button><button class="btn sec" data-rest="540">9 h</button><button class="btn sec" data-rest="180">3 h (Teil 1)</button>
+        </fieldset>
+      </div>
+      <p style="margin-top:10px"><button class="btn sec" id="tUndo">↶ Letzte Tätigkeit löschen</button> <button class="btn sec" id="tClear">Plan leeren</button></p>
+      <div id="tMsg" class="fb"></div>
+    </div>
+
+    <div class="card">
+      <h2>Fahrerkarte live</h2>
+      <div class="kpi" id="tKpi"></div>
+      <div id="tLive" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Tachograf-Ansicht</h2>
+    <div class="legend">
+      <span><i style="background:#16324f"></i>Lenken</span><span><i style="background:#2e7d32"></i>Fahrtunterbrechung</span>
+      <span><i style="background:#e07a1f"></i>Arbeit (Be-/Entladen)</span><span><i style="background:#f2c94c"></i>Warten / Bereitschaft</span>
+      <span><i style="background:#9fb3c8"></i>Ruhezeit</span><span>▲ Verstoß · ⚑ Halt</span>
+    </div>
+    <div id="tTimeline"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Fahrtenplan</h2>
+      <div id="tTable"></div>
+    </div>
+    <div class="card">
+      <h2>Halte und Lieferfenster</h2>
+      <div id="tStops"></div>
+      <h3>Fragen zum Auftrag</h3>
+      <div id="tQ"></div>
+      <p><button class="btn" id="tCheck">✔ Plan prüfen</button> <button class="btn sec" id="tSample" disabled title="erst nach dem ersten Prüfen">Musterlösung laden</button></p>
+      <div id="tRes"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LADERAUM ===================== -->
+<section id="v-load" class="hidden">
+  <div class="card">
+    <h2>Auftrag wählen</h2>
+    <div class="mis" id="lMis"></div>
+    <div id="lBrief" class="box blue"></div>
+  </div>
+  <div class="card">
+    <h2>Laderaum Planenauflieger (13,60 × 2,48 m · Nutzlast 24 t) – Ansicht von oben</h2>
+    <div class="grid2">
+      <div>
+        <div id="lShips"></div>
+        <p class="small">Sendung anklicken, dann in den Laderaum tippen → Palette wird gesetzt. Palette antippen → auswählen (drehen/löschen). Palette ziehen → verschieben. Stapelbare Ware: auf eine Palette derselben Sendung tippen → zweite Lage.</p>
+      </div>
+      <div>
+        <p>Ausrichtung neuer Paletten:
+          <select id="lOri"><option value="auto">Standard (EP längs 3 nebeneinander · IP quer 2 nebeneinander)</option><option value="laengs">längs (1,20 m in Fahrtrichtung)</option><option value="quer">quer (1,20 m über die Breite)</option></select></p>
+        <p><label><input type="checkbox" id="lSnap" checked> Andocken: neue Palette an Stirnwand bzw. Ladung heranschieben</label></p>
+        <p><button class="btn sec" id="lPush">⇤ Ladung nach vorn schieben</button> <button class="btn sec" id="lClear">Laderaum leeren</button></p>
+        <div id="lSel" class="box hidden"></div>
+      </div>
+    </div>
+    <div id="lSvgWrap"></div>
+    <div class="kpi" id="lKpi" style="margin-top:10px"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Lastverteilung je Entladestopp</h2>
+      <div id="lStages"></div>
+      <div id="lPlan"></div>
+    </div>
+    <div class="card">
+      <h2>Fragen zum Auftrag</h2>
+      <div id="lQ"></div>
+      <p><button class="btn" id="lCheck">✔ Ladeplan prüfen</button> <button class="btn sec" id="lSample" disabled title="erst nach dem ersten Prüfen">Musterlösung laden</button></p>
+      <div id="lRes"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== WOCHENCHECK ===================== -->
+<section id="v-week" class="hidden">
+  <div class="card">
+    <h2>Wochencheck: Wochenlenkzeit, Doppelwoche, Pausen</h2>
+    <p class="small">Lies jeden Fall, wähle bzw. rechne und prüfe am Ende alle Antworten.</p>
+    <div id="wQ"></div>
+    <p><button class="btn" id="wCheck">✔ Antworten prüfen</button> <button class="btn sec" id="wReset">Zurücksetzen</button></p>
+    <div id="wRes"></div>
+  </div>
+</section>
+
+<!-- ===================== INFO ===================== -->
+<section id="v-info" class="hidden">
+  <div class="card">
+    <h2>Lenk- und Ruhezeiten nach VO (EG) Nr. 561/2006 (zuletzt geändert durch VO (EU) 2020/1054)</h2>
+    <table>
+      <tr><th>Regel</th><th>Inhalt</th><th>Fundstelle</th></tr>
+      <tr><td>Fahrtunterbrechung</td><td>Nach höchstens 4,5 h Lenkzeit mindestens 45 min Unterbrechung. Aufteilung möglich: erst mindestens 15 min, dann mindestens 30 min. Be-/Entladen und Warten mit Verfügbarkeitspflicht zählen <b>nicht</b> als Unterbrechung.</td><td>Art. 7</td></tr>
+      <tr><td>Tageslenkzeit</td><td>höchstens 9 h, zweimal je Woche bis 10 h</td><td>Art. 6 Abs. 1</td></tr>
+      <tr><td>Wochenlenkzeit</td><td>höchstens 56 h; in zwei aufeinanderfolgenden Wochen zusammen höchstens 90 h</td><td>Art. 6 Abs. 2 und 3</td></tr>
+      <tr><td>Tägliche Ruhezeit</td><td>regelmäßig mindestens 11 h, aufteilbar in 3 h + 9 h; reduziert mindestens 9 h (höchstens dreimal zwischen zwei wöchentlichen Ruhezeiten). Sie muss innerhalb von 24 h nach dem Ende der vorigen Ruhezeit genommen sein.</td><td>Art. 4, Art. 8 Abs. 1, 2 und 4</td></tr>
+      <tr><td>Wöchentliche Ruhezeit</td><td>regelmäßig 45 h, reduziert 24 h; spätestens nach sechs 24-h-Zeiträumen; regelmäßige Wochenruhe nicht im Fahrzeug</td><td>Art. 8 Abs. 6 und 8</td></tr>
+      <tr><td>Sonntagsfahrverbot</td><td>Lkw über 7,5 t zGG an Sonn- und Feiertagen 0–22 Uhr (Ausnahmen z. B. KV, frische Lebensmittel)</td><td>§ 30 Abs. 3 StVO</td></tr>
+    </table>
+    <div class="box"><b>📰 Aktuell (Stand 20.11.2026):</b> Seit dem 01.07.2026 gelten die Lenk- und Ruhezeiten im grenzüberschreitenden Güterverkehr und bei Kabotage bereits für Fahrzeuge über 2,5 t zulässige Höchstmasse (Art. 2 Abs. 1 Buchst. aa VO 561/2006); diese Fahrzeuge brauchen einen intelligenten Fahrtenschreiber. Im rein innerdeutschen Verkehr hat sich dadurch nichts geändert. Quelle: IHK Bodensee-Oberschwaben / IHK Ulm, abgerufen 20.11.2026.</div>
+    <div class="box blue"><b>🔮 Zukunft:</b> Transportmanagementsysteme (bei der RFS „NeckarTMS“) und KI-Tourenplanung prüfen Lenkzeiten heute automatisch und rechnen mit Live-Verkehrsdaten. Disponentinnen und Disponenten müssen die Regeln trotzdem kennen – sie entscheiden, ob ein Auftrag angenommen wird, und haften für eine rechtswidrige Planung mit.</div>
+  </div>
+  <div class="card">
+    <h2>Laderaum: Rechenstandard und Ladungssicherung</h2>
+    <ul class="tight">
+      <li>Planenauflieger 13,60 × 2,48 × 2,70 m · 33 EUR-Paletten · Nutzlast ca. 24 t (Stammdatenblatt Abschnitt 6)</li>
+      <li>Lademeter: EUR-Paletten (1,20 × 0,80 m) Anzahl ÷ 2,5 · Industriepaletten (1,20 × 1,00 m) Anzahl ÷ 2 · stapelbare Paletten vorher halbieren (aufrunden)</li>
+      <li>1 Lademeter = 1.500 kg; frachtpflichtig ist der höhere Wert aus tatsächlichem Gewicht und Lademetergewicht</li>
+      <li>Entladereihenfolge: Was zuerst entladen wird, steht hinten an der Hecktür (Last-in-first-out)</li>
+      <li>Formschlüssig laden: Paletten lückenlos an die Stirnwand und aneinander; Lücken mit Füllmitteln oder Sperrbalken schließen; zusätzlich niederzurren (§ 22 StVO, VDI 2700)</li>
+      <li>Lastverteilungsplan: Die erlaubte Nutzlast hängt vom Schwerpunkt der Ladung ab. Liegt er zu weit vorn, wird die Sattellast bzw. die Antriebsachse der Zugmaschine überlastet; zu weit hinten die Aufliegerachsen. Im Simulator gilt ein <b>vereinfachter Lastverteilungsplan mit Übungswerten</b> (nicht für die Praxis):</li>
+    </ul>
+    <div id="iPlan"></div>
+  </div>
+  <div class="card">
+    <h2>So funktioniert die Bewertung</h2>
+    <ul class="tight">
+      <li>Tourenplaner: Die Lenkzeit ergibt sich aus der Strecke (Planungswert 60 km/h). Geprüft werden Fahrtunterbrechung, Tageslenkzeit, 10-h-Tage, tägliche Ruhezeit im 24-h-Zeitraum, Sonntagsfahrverbot, Lieferfenster und die Fragen.</li>
+      <li>Laderaum: Geprüft werden Vollständigkeit, Nutzlast, Schwerpunkt (auch nach jedem Entladestopp), Entladereihenfolge, Formschluss nach vorn und die Fragen.</li>
+      <li>Ampel: grün = alles erfüllt · gelb = mindestens 70 % · rot = darunter. Die Musterlösung wird erst nach dem ersten Prüfen freigeschaltet.</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer>Robert-Franck-Schule · Robert-Franck-Spedition GmbH &amp; Co. KG (fiktives Stammunternehmen) · Stand 20.11.2026 · So</footer>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const SPEED=60;
+const pad=n=>String(n).padStart(2,'0');
+const hm=m=>{m=Math.round(m);const s=m<0?'-':'';m=Math.abs(m);return s+Math.floor(m/60)+':'+pad(m%60)};
+const de=(n,d=2)=>Number(n).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+function parseNum(s){if(s==null)return NaN;s=String(s).trim().replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return parseFloat(s)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+/* ---------- Navigation ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['tour','load','week','info'].forEach(v=>$('#v-'+v).classList.toggle('hidden',v!==b.dataset.v));
+});
+
+/* =====================================================================
+   TOURENPLANER
+   ===================================================================== */
+const D=1440;
+const TM=[
+ {id:'A1',lvl:'B',title:'Spätzle nach Köln',date:'2026-11-23',start:6*60,driver:'Mustafa Aydın',veh:'LB-RF 112 / LB-RF 712',ext:0,red:0,
+  brief:'Montag, 23.11.2026. Der Sattelzug von Mustafa Aydın ist mit 18 EUR-Paletten Spätzle der <b>Schwabenpower AG</b> beladen. Abfahrt Ludwigsburg um <b>06:00 Uhr</b> (vorher tägliche Ruhezeit von 11 h). Empfänger ist die <b>Domstadt Feinkost GmbH in Köln</b> (370 km). Die Rampe nimmt nur zwischen 12:00 und 14:00 Uhr an. Plane die Fahrt so, dass Herr Aydın legal und pünktlich ankommt.',
+  stops:[{name:'Domstadt Feinkost GmbH, Köln',km:370,dur:45,kind:'Entladen',win:[12*60,14*60]}],
+  q:[{q:'Spätestens wann muss Herr Aydın seine Fahrt unterbrechen, wenn er um 06:00 Uhr losfährt und durchfährt?',o:['um 09:00 Uhr','um 10:30 Uhr','um 12:00 Uhr','erst in Köln'],a:1,e:'Nach 4,5 h Lenkzeit: 06:00 + 4:30 = 10:30 Uhr.'},
+     {q:'Wie lange muss die Fahrtunterbrechung mindestens sein, wenn er sie am Stück nimmt?',o:['15 min','30 min','45 min','60 min'],a:2,e:'45 min am Stück (oder aufgeteilt 15 + 30 min).'}],
+  sample:[['drive',270],['break',45],['drive',100],['work',45]]},
+ {id:'A2',lvl:'S',title:'Rundtour Würzburg – Erfurt – Schkeuditz',date:'2026-11-24',start:6*60,driver:'Konstantin Haas',veh:'LB-RF 121 / LB-RF 724',ext:0,red:0,
+  brief:'Dienstag, 24.11.2026. Konstantin Haas fährt eine Teilladungstour mit drei Entladestellen (Abfahrt Ludwigsburg <b>06:00 Uhr</b>):<br>① <b>Mainfranken Getränke GmbH, Würzburg</b> (150 km) – Wein der Weinkellerei Neckarhalde, Entladen 45 min, Rampe 08:00–10:00 Uhr<br>② <b>Thüringer Rad &amp; Sport GmbH, Erfurt</b> (+200 km) – E-Bike-Teile der Asperg E-Bike Systems, Entladen 30 min, Rampe bis 14:00 Uhr<br>③ <b>Außenlager Schkeuditz der Robert-Franck-Logistik</b> (+130 km) – Kunststoffgranulat der Neckarchemie, Entladen 60 min, Wareneingang bis 16:30 Uhr<br>Achtung: Herr Haas muss beim Entladen mithelfen (Stapler fahren, Ladungssicherung lösen).',
+  stops:[{name:'Mainfranken Getränke GmbH, Würzburg',km:150,dur:45,kind:'Entladen',win:[8*60,10*60]},
+         {name:'Thüringer Rad & Sport GmbH, Erfurt',km:350,dur:30,kind:'Entladen',win:[6*60,14*60]},
+         {name:'Außenlager Schkeuditz (RFL)',km:480,dur:60,kind:'Entladen',win:[6*60,16*60+30]}],
+  q:[{q:'Zählt das Entladen in Würzburg (45 min) als Fahrtunterbrechung?',o:['Ja, weil der Lkw steht','Ja, wenn es mindestens 45 min dauert','Nein, Be- und Entladen ist andere Arbeit','Nein, nur Pausen auf Rastplätzen zählen'],a:2,e:'Eine Fahrtunterbrechung muss ausschließlich der Erholung dienen. Mithelfen beim Entladen ist „andere Arbeit“ (Art. 4 Buchst. d und e).'},
+     {q:'Wie viele Stunden Lenkzeit hat die ganze Tour?',o:['6:00 h','8:00 h','8:20 h','9:00 h'],a:1,e:'480 km : 60 km/h = 8 h – das passt in die Tageslenkzeit von 9 h.'}],
+  sample:[['drive',150],['work',45],['drive',120],['break',45],['drive',80],['work',30],['drive',130],['work',60]]},
+ {id:'A3',lvl:'S',title:'Wein nach Hamburg (zwei Tage)',date:'2026-11-30',start:7*60,driver:'Konstantin Haas',veh:'LB-RF 121 / LB-RF 724',ext:0,red:0,
+  brief:'Montag, 30.11.2026. Herr Haas beginnt um <b>07:00 Uhr</b> bei der <b>Weinkellerei Neckarhalde in Besigheim</b> und hilft 60 min beim Beladen (20 Paletten Wein). Ziel: <b>Hanse Getränke-Großhandel GmbH, Hamburg</b> (680 km). Der Kunde nimmt <b>am Dienstag, 01.12., zwischen 07:00 und 09:00 Uhr</b> an. Entladen 60 min. In dieser Woche hat Herr Haas noch keine Verlängerung genutzt.',
+  stops:[{name:'Weinkellerei Neckarhalde eG, Besigheim',km:0,dur:60,kind:'Beladen',win:[7*60,8*60]},
+         {name:'Hanse Getränke-Großhandel GmbH, Hamburg',km:680,dur:60,kind:'Entladen',win:[D+7*60,D+9*60]}],
+  q:[{q:'Kann Herr Haas Hamburg noch am Montag erreichen?',o:['Ja, mit zwei Pausen','Ja, wenn er auf 10 h verlängert','Nein, 680 km = 11:20 h Lenkzeit – mehr als 10 h','Nein, weil Montag ein Feiertag ist'],a:2,e:'680 km bei 60 km/h = 11:20 h. Selbst mit Verlängerung sind höchstens 10 h am Tag erlaubt.'},
+     {q:'Spätestens wann muss Herr Haas am Montag mit der täglichen Ruhezeit von 11 h beginnen?',o:['18:00 Uhr','20:00 Uhr','22:00 Uhr','Dienstag 07:00 Uhr'],a:1,e:'Schichtbeginn 07:00 Uhr + 24 h = Dienstag 07:00 Uhr. Die 11 h müssen bis dahin vorbei sein → Beginn spätestens 20:00 Uhr (bei 9 h reduziert: 22:00 Uhr).'}],
+  sample:[['work',60],['drive',270],['break',45],['drive',270],['rest',660],['drive',140],['work',60]]},
+ {id:'A4',lvl:'P',title:'Messeaufbau in Lyon',date:'2026-12-07',start:4*60,driver:'Konstantin Haas',veh:'LB-RF 121 / LB-RF 724',ext:0,red:0,
+  brief:'Montag, 07.12.2026. Die <b>Holzmanufaktur Strohgäu GmbH</b> braucht Möbel für einen Messestand bei <b>Meubles Bellecour SARL in Lyon</b> (590 km). Der Lkw wurde am Freitag beladen. Abfahrt Ludwigsburg <b>04:00 Uhr</b>, die Messehalle nimmt nur am Montag zwischen 12:00 und <b>16:00 Uhr</b> an (Entladen 60 min). Herr Haas hat in dieser Woche noch keine Verlängerung genutzt. Gibt es einen legalen Plan?',
+  stops:[{name:'Meubles Bellecour SARL, Lyon (Messe)',km:590,dur:60,kind:'Entladen',win:[12*60,16*60]}],
+  q:[{q:'Welche Regel macht die Ankunft in Lyon am Montag überhaupt möglich?',o:['Die reduzierte Ruhezeit von 9 h','Die Verlängerung der Tageslenkzeit auf 10 h','Die Aufteilung der Pause in 15 + 30 min','Die Ausnahme für Messetransporte'],a:1,e:'590 km = 9:50 h Lenkzeit. Das geht nur mit einem 10-h-Tag (zweimal je Woche erlaubt).'},
+     {q:'Wie viele Fahrtunterbrechungen von 45 min braucht Herr Haas mindestens bis Lyon?',o:['eine','zwei','drei','keine'],a:1,e:'4:30 h + 4:30 h + 0:50 h Lenkzeit → nach jedem 4,5-h-Block eine Unterbrechung, also zwei.'},
+     {q:'Herr Haas hätte in dieser Woche schon zweimal 10 h gelenkt. Was müsste die Disposition tun?',o:['Den Auftrag trotzdem so fahren – Messe hat Vorrang','Eine reduzierte Pause einplanen','Zweiten Fahrer, früheren Start am Vortag oder Absage/neuen Termin klären','Die Durchschnittsgeschwindigkeit auf 70 km/h setzen'],a:2,e:'Ein dritter 10-h-Tag ist verboten. Lösung: Doppelbesatzung, Vortagsanreise mit Ruhezeit oder neuer Termin. Schneller planen ist keine Lösung.'}],
+  sample:[['drive',270],['break',45],['drive',270],['break',45],['drive',50],['work',60]]},
+ {id:'F',lvl:'S',title:'Freie Planung',date:'2026-11-23',start:6*60,driver:'frei',veh:'frei',ext:0,red:0,free:true,
+  brief:'Lege eine eigene Tour an (z. B. für ein Beispiel im Unterricht). Gib die Halte ein und plane dann wie gewohnt.',stops:[],q:[],sample:null}
+];
+let tm=TM[0], acts=[], tChecked=false;
+const baseDate=m=>new Date(m.date+'T00:00:00');
+function fmtT(min,m=tm){const d=new Date(baseDate(m).getTime()+Math.floor(min/D)*864e5);return WD[d.getDay()]+' '+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'. '+pad(Math.floor((min%D)/60))+':'+pad(Math.floor(min%60))}
+function weekdayOf(min,m=tm){return new Date(baseDate(m).getTime()+Math.floor(min/D)*864e5).getDay()}
+
+function renderTMis(){
+  $('#tMis').innerHTML=TM.map((m,i)=>`<button data-i="${i}" class="${m===tm?'on':''}"><span class="lvl l${m.lvl}">${m.lvl}</span><b style="display:inline">${m.id==='F'?'':m.id+' · '}${esc(m.title)}</b><small style="display:block;color:#5d6b7a">${m.driver} · ${m.veh}</small></button>`).join('');
+  $('#tMis').querySelectorAll('button').forEach(b=>b.onclick=()=>{tm=TM[+b.dataset.i];acts=[];tChecked=false;$('#tSample').disabled=true;$('#tRes').innerHTML='';renderTMis();renderTAll()});
+  let h=tm.brief;
+  if(tm.free){
+    h+=`<div style="margin-top:8px">Startdatum <input type="date" id="fDate" value="${tm.date}"> Abfahrt <input type="time" id="fStart" value="${pad(Math.floor(tm.start/60))}:${pad(tm.start%60)}"></div>
+    <table style="margin-top:8px"><tr><th>Halt</th><th>km ab Start</th><th>Be-/Entladen (min)</th><th>Fenster von (Tag, Uhr)</th><th>bis</th><th></th></tr>
+    ${tm.stops.map((s,i)=>`<tr><td>${esc(s.name)}</td><td>${s.km}</td><td>${s.dur}</td><td>${fmtT(s.win[0])}</td><td>${fmtT(s.win[1])}</td><td><button class="btn sec" data-del="${i}">✕</button></td></tr>`).join('')}
+    <tr><td><input id="fN" placeholder="Name" style="width:100%"></td><td><input id="fKm" type="number" value="200"></td><td><input id="fDur" type="number" value="45"></td>
+    <td>Tag <input id="fD1" type="number" value="0" style="width:50px"> <input id="fW1" type="time" value="06:00"></td><td>Tag <input id="fD2" type="number" value="0" style="width:50px"> <input id="fW2" type="time" value="18:00"></td><td><button class="btn" id="fAdd">+</button></td></tr></table>
+    <div class="small">Tag 0 = Starttag, Tag 1 = Folgetag. km als Gesamtstrecke ab Start (aufsteigend).</div>`;
+  }else{
+    h+=`<div class="small" style="margin-top:6px">Fahrer: ${tm.driver} · Fahrzeug: ${tm.veh} · Start: ${fmtT(tm.start)} · Planungswert 60 km/h${tm.ext?` · bereits ${tm.ext}× 10 h diese Woche`:''}</div>`;
+  }
+  $('#tBrief').innerHTML=h;
+  if(tm.free){
+    const tm2=v=>{const [a,b]=v.split(':').map(Number);return a*60+b};
+    $('#fDate').onchange=e=>{tm.date=e.target.value;acts=[];renderTMis();renderTAll()};
+    $('#fStart').onchange=e=>{tm.start=tm2(e.target.value);acts=[];renderTAll()};
+    $('#fAdd').onclick=()=>{const km=+$('#fKm').value;if(!(km>=0))return;tm.stops.push({name:$('#fN').value||('Halt '+(tm.stops.length+1)),km,dur:Math.max(1,+$('#fDur').value||1),kind:km===0?'Beladen':'Entladen',win:[(+$('#fD1').value)*D+tm2($('#fW1').value),(+$('#fD2').value)*D+tm2($('#fW2').value)]});tm.stops.sort((a,b)=>a.km-b.km);acts=[];renderTMis();renderTAll()};
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{tm.stops.splice(+b.dataset.del,1);acts=[];renderTMis();renderTAll()});
+  }
+}
+
+/* --- Simulation --- */
+function simulate(m,list){
+  let t=m.start,km=0,sinceBr=0,partial=false,day=0,ext=m.ext||0,red=m.red||0,shift=m.start,split=false;
+  const segs=[],viol=[],served=m.stops.map(()=>null),rows=[];
+  const V=(time,txt)=>viol.push({t:time,txt});
+  for(const a of list){
+    const s=t,e=t+a.dur; let note='';
+    if(a.type==='drive'){
+      const before=sinceBr; sinceBr+=a.dur;
+      if(before<=270&&sinceBr>270)V(s+(270-before),'Mehr als 4:30 h Lenkzeit ohne ausreichende Fahrtunterbrechung (Art. 7)');
+      const bd=day; day+=a.dur;
+      if(bd<=600&&day>600)V(s+(600-bd),'Tageslenkzeit über 10 h (Art. 6 Abs. 1)');
+      for(let x=s;x<e;x+=5){if(weekdayOf(x,m)===0&&(x%D)<22*60){V(x,'Fahrt am Sonntag zwischen 0 und 22 Uhr – Sonntagsfahrverbot (§ 30 Abs. 3 StVO)');break}}
+      const k0=km; km+=a.dur*SPEED/60; note=`${Math.round(k0)} → ${Math.round(km)} km`;
+    }else if(a.type==='break'){
+      if(a.dur>=45){sinceBr=0;partial=false;note='Unterbrechung vollständig (45 min)'}
+      else if(partial&&a.dur>=30){sinceBr=0;partial=false;note='2. Teil (≥ 30 min) – Unterbrechung vollständig'}
+      else if(a.dur>=15&&!partial){partial=true;note='1. Teil (≥ 15 min) – es fehlen noch mind. 30 min'}
+      else note='zählt nicht als Fahrtunterbrechung';
+    }else if(a.type==='work'){
+      if(a.stop!=null){served[a.stop]=s;const st=m.stops[a.stop];note=st.kind+': '+st.name;
+        if(s<st.win[0]||s>st.win[1])note+=' – <span class="bad">außerhalb des Fensters</span>';}
+      else note='sonstige Arbeit';
+    }else if(a.type==='avail'){note='Warten – keine Fahrtunterbrechung (Fahrer muss verfügbar sein)'}
+    else if(a.type==='rest'){
+      let daily=false;
+      if(a.dur>=660){daily=true;note=split?'2. Teil der aufgeteilten Ruhezeit (3 h + 9 h)':'regelmäßige tägliche Ruhezeit'}
+      else if(a.dur>=540){daily=true;if(split){note='2. Teil der aufgeteilten Ruhezeit (3 h + 9 h)'}else{red++;note='reduzierte tägliche Ruhezeit ('+red+'. von max. 3)';if(red>3)V(s,'Mehr als drei reduzierte tägliche Ruhezeiten (Art. 8 Abs. 4)')}}
+      else if(a.dur>=180&&!split){split=true;note='1. Teil einer aufgeteilten Ruhezeit (3 h) – zählt auch als Fahrtunterbrechung'}
+      else note='zu kurz für eine Ruhezeit – zählt als Fahrtunterbrechung';
+      sinceBr=0;partial=false;
+      if(daily){
+        if(e>shift+D)V(e,'Tägliche Ruhezeit nicht innerhalb von 24 h nach Schichtbeginn abgeschlossen (Art. 8 Abs. 2)');
+        if(day>540){ext++;if(ext>2)V(s,'Mehr als zwei Tage mit 10 h Lenkzeit in der Woche (Art. 6 Abs. 1)')}
+        day=0;split=false;shift=e;
+      }
+    }
+    segs.push({type:a.type,s,e,stop:a.stop});
+    rows.push({a,s,e,note,sinceBr,day,km});
+    t=e;
+  }
+  const extNow=ext+(day>540?1:0);
+  if(day>540&&extNow>2)V(t,'Mehr als zwei Tage mit 10 h Lenkzeit in der Woche (Art. 6 Abs. 1)');
+  const done=served.every(x=>x!==null);
+  const latest11=shift+D-660, latest9=shift+D-540;
+  if(done&&t>latest9)V(t,'Nach Tourende bleibt keine tägliche Ruhezeit mehr innerhalb von 24 h (Art. 8 Abs. 2)');
+  const nextIdx=m.stops.findIndex((s,i)=>served[i]===null);
+  return {t,km,sinceBr,partial,day,ext:extNow,red,shift,segs,viol,served,rows,done,nextIdx,latest11,latest9,split};
+}
+
+function tMsg(txt,cls='warn'){$('#tMsg').innerHTML=txt?`<span class="${cls}">${txt}</span>`:''}
+function addAct(type,dur,extra={}){
+  const st=simulate(tm,acts);
+  if(st.done&&!tm.free&&tm.stops.length){tMsg('Alle Halte sind bedient – die Tour ist fertig. Jetzt prüfen!','ok');return}
+  if(type==='drive'){
+    if(st.nextIdx<0){tMsg('Es gibt keinen weiteren Halt.');return}
+    const nx=tm.stops[st.nextIdx];
+    if(Math.abs(nx.km-st.km)<0.01){tMsg(`Du stehst bei „${esc(nx.name)}“ – erst ${nx.kind.toLowerCase()}!`);return}
+    const maxMin=(nx.km-st.km)*60/SPEED;
+    if(dur==null||dur>maxMin){if(dur!=null)tMsg(`Fahrt bis „${esc(nx.name)}“ gekürzt (${hm(maxMin)} h).`,'small');else tMsg('');dur=maxMin}else tMsg('');
+  }
+  if(type==='work'&&extra.atStop){
+    if(st.nextIdx<0||Math.abs(tm.stops[st.nextIdx].km-st.km)>0.01){tMsg('Hier ist kein Be-/Entladeort. Fahre erst zum nächsten Halt.');return}
+    extra={stop:st.nextIdx};dur=tm.stops[st.nextIdx].dur;tMsg('');
+  }
+  if(!(dur>0)){tMsg('Bitte eine Dauer größer 0 eingeben.');return}
+  acts.push(Object.assign({type,dur:Math.round(dur)},extra.stop!=null?{stop:extra.stop}:{}));
+  renderTAll();
+}
+$('#aDriveStop').onclick=()=>addAct('drive',null);
+$('#aDrive').onclick=()=>addAct('drive',+$('#aDriveMin').value);
+document.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>addAct('break',+b.dataset.br));
+$('#aBr').onclick=()=>addAct('break',+$('#aBrMin').value);
+$('#aWork').onclick=()=>addAct('work',0,{atStop:true});
+$('#aOth').onclick=()=>addAct('work',+$('#aOthMin').value);
+$('#aAv').onclick=()=>addAct('avail',+$('#aAvMin').value);
+document.querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>addAct('rest',+b.dataset.rest));
+$('#tUndo').onclick=()=>{acts.pop();tMsg('');renderTAll()};
+$('#tClear').onclick=()=>{acts=[];tMsg('');renderTAll()};
+
+const COL={drive:'#16324f',break:'#2e7d32',work:'#e07a1f',avail:'#f2c94c',rest:'#9fb3c8'};
+const NAME={drive:'Lenken',break:'Fahrtunterbrechung',work:'Arbeit',avail:'Warten (verfügbar)',rest:'Ruhezeit'};
+
+function renderTAll(){
+  const st=simulate(tm,acts);
+  // KPI
+  const brPct=Math.min(100,st.sinceBr/270*100), dPct=Math.min(100,st.day/600*100);
+  const nx=st.nextIdx>=0?tm.stops[st.nextIdx]:null;
+  $('#tKpi').innerHTML=`
+   <div><span>Uhrzeit</span><b>${fmtT(st.t)}</b></div>
+   <div><span>Position</span><b>${Math.round(st.km)} km</b><span>${nx?'nächster Halt: '+esc(nx.name)+' ('+Math.round(nx.km-st.km)+' km)':(tm.stops.length?'Tour beendet':'keine Halte')}</span></div>
+   <div><span>Lenkzeit seit Unterbrechung</span><b class="${st.sinceBr>270?'bad':''}">${hm(st.sinceBr)} / 4:30</b><div class="bar"><i class="${st.sinceBr>270?'r':st.sinceBr>220?'w':''}" style="width:${brPct}%"></i></div>${st.partial?'<span>15 min schon genommen → noch 30 min</span>':''}</div>
+   <div><span>Tageslenkzeit</span><b class="${st.day>600?'bad':st.day>540?'warn':''}">${hm(st.day)} / 9:00 (10:00)</b><div class="bar"><i class="${st.day>600?'r':st.day>540?'w':''}" style="width:${dPct}%"></i></div><span>10-h-Tage diese Woche: ${st.ext} von 2</span></div>
+   <div><span>Ruhezeit spätestens beginnen</span><b>${fmtT(st.latest11)}</b><span>(11 h) · reduziert 9 h: ${fmtT(st.latest9)}</span></div>`;
+  $('#tLive').innerHTML=st.viol.length?`<div class="box red"><b>⚠ ${st.viol.length} Verstoß/Verstöße:</b><ul class="tight">${st.viol.map(v=>`<li>${fmtT(v.t)}: ${v.txt}</li>`).join('')}</ul></div>`:(acts.length?'<div class="box green">Bisher keine Verstöße.</div>':'<div class="small">Noch keine Tätigkeiten geplant. Starte z. B. mit „Lenken bis zum nächsten Halt“.</div>');
+  // buttons
+  $('#aWork').disabled=!(nx&&Math.abs(nx.km-st.km)<0.01);
+  // table
+  $('#tTable').innerHTML=acts.length?`<table><tr><th>#</th><th>Tätigkeit</th><th>von</th><th>bis</th><th>Dauer</th><th>Hinweis</th></tr>${st.rows.map((r,i)=>`<tr><td>${i+1}</td><td><span style="display:inline-block;width:10px;height:10px;background:${COL[r.a.type]};border-radius:2px"></span> ${NAME[r.a.type]}</td><td>${fmtT(r.s)}</td><td>${fmtT(r.e)}</td><td>${hm(r.a.dur)}</td><td class="small">${r.note}</td></tr>`).join('')}</table>`:'<p class="small">Leer.</p>';
+  // stops
+  $('#tStops').innerHTML=tm.stops.length?`<table><tr><th>Halt</th><th>km</th><th>Fenster</th><th>Beginn Be-/Entladen</th></tr>${tm.stops.map((s,i)=>{const sv=st.served[i];const ok=sv!==null&&sv>=s.win[0]&&sv<=s.win[1];return `<tr><td>${esc(s.name)}<br><span class="small">${s.kind} ${s.dur} min</span></td><td>${s.km}</td><td>${fmtT(s.win[0])}<br>– ${fmtT(s.win[1])}</td><td>${sv===null?'–':`<span class="${ok?'ok':'bad'}">${fmtT(sv)} ${ok?'✓':'✗'}</span>`}</td></tr>`}).join('')}</table>`:'<p class="small">Noch keine Halte angelegt.</p>';
+  renderTimeline(st);
+  renderQ('#tQ',tm.q,'tq'+tm.id);
+}
+
+function renderTimeline(st){
+  const last=Math.max(st.t,tm.start+60, ...tm.stops.map(s=>s.win[1]));
+  const d0=Math.floor(tm.start/D), d1=Math.floor((last-1)/D);
+  const W=1000,L=96,RH=46,rows=d1-d0+1,H=rows*RH+28;
+  let g=`<svg viewBox="0 0 ${L+W+10} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,Arial" font-size="12">`;
+  for(let h=0;h<=24;h+=2){const x=L+h/24*W;g+=`<line x1="${x}" y1="14" x2="${x}" y2="${H-4}" stroke="#d9e0e8"/><text x="${x}" y="11" text-anchor="middle" fill="#5d6b7a">${h}</text>`}
+  for(let r=0;r<rows;r++){const y=18+r*RH;g+=`<text x="4" y="${y+24}" fill="#1d2733" font-weight="600">${fmtT((d0+r)*D).slice(0,10)}</text><rect x="${L}" y="${y+6}" width="${W}" height="${RH-14}" fill="#f4f7fb" stroke="#d9e0e8"/>`}
+  const X=min=>L+((min%D)/D)*W, Y=min=>18+(Math.floor(min/D)-d0)*RH;
+  // windows
+  tm.stops.forEach(s=>{let a=s.win[0],b=s.win[1];while(a<b){const end=Math.min(b,(Math.floor(a/D)+1)*D);if(Math.floor(a/D)>=d0&&Math.floor(a/D)<=d1)g+=`<rect x="${X(a)}" y="${Y(a)+2}" width="${Math.max(1,(end-a)/D*W)}" height="4" fill="#e07a1f" opacity=".5"><title>Fenster ${esc(s.name)}</title></rect>`;a=end}});
+  st.segs.forEach(sg=>{let a=sg.s;while(a<sg.e){const end=Math.min(sg.e,(Math.floor(a/D)+1)*D);const hh=sg.type==='drive'?RH-14:sg.type==='rest'?(RH-14)*0.45:(RH-14)*0.7;g+=`<rect x="${X(a)}" y="${Y(a)+6+(RH-14-hh)}" width="${Math.max(.8,(end-a)/D*W)}" height="${hh}" fill="${COL[sg.type]}"><title>${NAME[sg.type]} ${fmtT(sg.s)}–${fmtT(sg.e)}</title></rect>`;a=end}
+    if(sg.type==='work'&&sg.stop!=null)g+=`<text x="${X(sg.s)}" y="${Y(sg.s)+RH-1}" font-size="13" fill="#e07a1f">⚑</text>`});
+  st.viol.forEach(v=>{g+=`<text x="${X(v.t)}" y="${Y(v.t)+16}" text-anchor="middle" font-size="15" fill="#c62828">▲<title>${esc(v.txt)}</title></text>`});
+  g+='</svg>';
+  $('#tTimeline').innerHTML=g;
+}
+
+/* --- Fragen (gemeinsam) --- */
+const answers={};
+function renderQ(sel,qs,pfx){
+  const el=$(sel); if(!qs||!qs.length){el.innerHTML='<p class="small">Keine Fragen.</p>';return}
+  el.innerHTML=qs.map((q,i)=>{const k=pfx+i;
+    if(q.num!=null)return `<div class="q"><b>${i+1}. ${q.q}</b><br><input id="${k}" value="${answers[k]??''}" inputmode="decimal" style="width:130px"> ${q.unit||''}<div class="fb" id="${k}fb"></div></div>`;
+    return `<div class="q"><b>${i+1}. ${q.q}</b>${q.o.map((o,j)=>`<label><input type="radio" name="${k}" value="${j}" ${answers[k]==j?'checked':''}> ${o}</label>`).join('')}<div class="fb" id="${k}fb"></div></div>`}).join('');
+  qs.forEach((q,i)=>{const k=pfx+i;
+    if(q.num!=null)$('#'+k).oninput=e=>answers[k]=e.target.value;
+    else el.querySelectorAll(`[name="${k}"]`).forEach(r=>r.onchange=()=>answers[k]=+r.value)});
+}
+function checkQ(qs,pfx){let ok=0;(qs||[]).forEach((q,i)=>{const k=pfx+i;let r;
+  if(q.num!=null){const v=parseNum(answers[k]);r=Math.abs(v-q.num)<=(q.tol??0.005)}else r=answers[k]===q.a;
+  if(r)ok++;const fb=$('#'+k+'fb');if(fb)fb.innerHTML=(r?'<span class="ok">✓ richtig.</span> ':'<span class="bad">✗ nicht richtig.</span> ')+q.e});return ok}
+function ampel(ok,n){const p=n?ok/n:0;return `<div class="amp ${p===1?'g':p>=.7?'y':'r'}">${p===1?'🟢':p>=.7?'🟡':'🔴'} ${ok} von ${n} Prüfpunkten erfüllt (${Math.round(p*100)} %)</div>`}
+
+$('#tCheck').onclick=()=>{
+  const st=simulate(tm,acts);const items=[];
+  items.push([st.done&&tm.stops.length>0,'Alle Halte bedient (Tour vollständig)']);
+  items.push([st.viol.length===0,st.viol.length?`Lenk- und Ruhezeiten: ${st.viol.length} Verstoß/Verstöße – siehe ▲ in der Tachograf-Ansicht`:'Lenk- und Ruhezeiten eingehalten']);
+  const winOk=tm.stops.every((s,i)=>st.served[i]!==null&&st.served[i]>=s.win[0]&&st.served[i]<=s.win[1]);
+  items.push([winOk,'Alle Lieferfenster eingehalten']);
+  const qok=checkQ(tm.q,'tq'+tm.id);
+  let ok=items.filter(x=>x[0]).length+qok,n=items.length+(tm.q||[]).length;
+  $('#tRes').innerHTML=`<ul class="tight">${items.map(x=>`<li class="${x[0]?'ok':'bad'}">${x[0]?'✓':'✗'} ${x[1]}</li>`).join('')}${(tm.q||[]).length?`<li>${qok} von ${tm.q.length} Fragen richtig</li>`:''}</ul>${ampel(ok,n)}
+   ${ok===n?'':'<div class="small">Tipp: Lenkzeit-Balken beobachten, Be-/Entladen ist keine Pause, Ruhezeit muss in 24 h nach Schichtbeginn vorbei sein.</div>'}`;
+  tChecked=true; if(tm.sample)$('#tSample').disabled=false;
+};
+$('#tSample').onclick=()=>{
+  if(!tm.sample)return;acts=[];
+  for(const [ty,du] of tm.sample){if(ty==='work'){const st=simulate(tm,acts);if(st.nextIdx>=0&&Math.abs(tm.stops[st.nextIdx].km-st.km)<0.01){acts.push({type:'work',dur:tm.stops[st.nextIdx].dur,stop:st.nextIdx});continue}}acts.push({type:ty,dur:du})}
+  tMsg('Musterlösung geladen – andere legale Pläne sind ebenfalls richtig.','ok');renderTAll();
+};
+
+/* =====================================================================
+   LADERAUM
+   ===================================================================== */
+const TL=1360,TW=248,PAY=24000;
+const PT={EP:{l:120,w:80,name:'EUR-Palette'},IP:{l:120,w:100,name:'Industriepalette'}};
+const SCOL=['#24527e','#e07a1f','#2e7d32','#8e24aa','#c62828','#00838f'];
+function limitAt(x){ // x in m vom Stirnwand; vereinfachter Lastverteilungsplan
+  if(x<0)return 0; if(x<3.5)return 12000+12000*x/3.5; if(x<=8.5)return 24000; if(x<=13.6)return 24000-10000*(x-8.5)/5.1; return 0}
+const LMs=[
+ {id:'B1',lvl:'B',title:'Komplettladung Wein nach Hamburg',
+  brief:'Die <b>Weinkellerei Neckarhalde eG</b> (Besigheim) schickt <b>30 EUR-Paletten Wein à 750 kg</b> an die <b>Hanse Getränke-Großhandel GmbH, Hamburg</b>. Lade den Planenauflieger LB-RF 724 formschlüssig und beantworte die Fragen zur Abrechnung.',
+  ships:[{name:'Weinkellerei Neckarhalde',to:'Hanse Getränke-Großhandel, Hamburg',stop:1,type:'EP',n:30,kg:750,stack:false}],
+  q:[{q:'Wie viele Lademeter belegt die Sendung nach Rechenstandard?',num:12,tol:.01,unit:'LDM',e:'30 EP ÷ 2,5 = 12,00 LDM.'},
+     {q:'Wie hoch ist das frachtpflichtige Gewicht (1 LDM = 1.500 kg)?',num:22500,tol:.5,unit:'kg',e:'12 × 1.500 = 18.000 kg < 22.500 kg tatsächlich → 22.500 kg.'},
+     {q:'Der Kunde möchte noch 3 weitere Paletten à 750 kg mitschicken. Was antwortest du?',o:['Kein Problem, 33 EP passen auf den Auflieger','Geht nicht: 33 × 750 kg = 24.750 kg – über der Nutzlast von 24 t','Geht nicht: 33 EP brauchen 14 LDM','Geht nur gestapelt'],a:1,e:'Platz wäre da (33 EP), aber 24.750 kg überschreiten die Nutzlast von ca. 24 t.'}]},
+ {id:'B2',lvl:'S',title:'Drei Teilladungen nach Hamburg',
+  brief:'Sammelfahrt am 24.11.2026 nach Hamburg. Entladereihenfolge: ① <b>Alster Drogerie e. K.</b> (Barockstadt Kosmetik, 10 EP <b>stapelbar</b> à 220 kg) → ② <b>Wohnwerk Altona GmbH</b> (Holzmanufaktur Strohgäu, 6 Industriepaletten à 480 kg) → ③ <b>Hanse Feinkost GmbH</b> (Schwabenpower AG, 12 EP à 650 kg). Plane so, dass an jeder Stelle nur die eigene Ware ausgeladen werden muss.',
+  ships:[{name:'Barockstadt Kosmetik',to:'① Alster Drogerie, Hamburg',stop:1,type:'EP',n:10,kg:220,stack:true},
+         {name:'Holzmanufaktur Strohgäu',to:'② Wohnwerk Altona, Hamburg',stop:2,type:'IP',n:6,kg:480,stack:false},
+         {name:'Schwabenpower AG',to:'③ Hanse Feinkost, Hamburg',stop:3,type:'EP',n:12,kg:650,stack:false}],
+  q:[{q:'Lademeter Schwabenpower (Rechenstandard)?',num:4.8,tol:.01,unit:'LDM',e:'12 ÷ 2,5 = 4,80 LDM.'},
+     {q:'Lademeter Holzmanufaktur?',num:3,tol:.01,unit:'LDM',e:'6 IP ÷ 2 = 3,00 LDM.'},
+     {q:'Lademeter Barockstadt Kosmetik (stapelbar)?',num:2,tol:.01,unit:'LDM',e:'10 stapelbare EP → 5 Stellplätze ÷ 2,5 = 2,00 LDM.'},
+     {q:'Warum gehört die Ware für die Alster Drogerie an die Hecktür?',o:['Weil sie am leichtesten ist','Weil sie zuerst entladen wird','Weil stapelbare Ware immer hinten steht','Weil Kosmetik empfindlich ist'],a:1,e:'Was zuerst entladen wird, wird zuletzt geladen und steht hinten (Last-in-first-out).'}]},
+ {id:'B3',lvl:'P',title:'Rundtour Würzburg – Erfurt – Schkeuditz',
+  brief:'Das ist die Ladung zur Tour A2 im Tourenplaner (Konstantin Haas, 24.11.2026). Entladereihenfolge: ① Würzburg: <b>Weinkellerei Neckarhalde</b>, 9 EP à 750 kg → ② Erfurt: <b>Asperg E-Bike Systems</b>, 12 EP <b>stapelbar</b> à 180 kg → ③ Schkeuditz: <b>Neckarchemie</b>, 8 Industriepaletten Granulat à 900 kg. Achte zusätzlich auf den Lastverteilungsplan – auch nach jedem Entladestopp.',
+  ships:[{name:'Weinkellerei Neckarhalde',to:'① Mainfranken Getränke, Würzburg',stop:1,type:'EP',n:9,kg:750,stack:false},
+         {name:'Asperg E-Bike Systems',to:'② Thüringer Rad & Sport, Erfurt',stop:2,type:'EP',n:12,kg:180,stack:true},
+         {name:'Neckarchemie',to:'③ Außenlager Schkeuditz',stop:3,type:'IP',n:8,kg:900,stack:false}],
+  q:[{q:'Wie viele Lademeter belegt die gesamte Ladung nach Rechenstandard?',num:10,tol:.01,unit:'LDM',e:'Wein 9 ÷ 2,5 = 3,60 · E-Bike 12 → 6 Stellplätze ÷ 2,5 = 2,40 · Granulat 8 ÷ 2 = 4,00 → 10,00 LDM.'},
+     {q:'Wie verändert sich der Ladungsschwerpunkt, nachdem in Würzburg der Wein entladen wurde?',o:['Er wandert nach hinten','Er wandert nach vorn zur Stirnwand','Er bleibt gleich','Er wandert zur Seite'],a:1,e:'Die hintere, schwere Partie fällt weg – der Schwerpunkt der Restladung liegt weiter vorn.'},
+     {q:'Warum sinkt die erlaubte Nutzlast, wenn der Schwerpunkt sehr weit vorn liegt?',o:['Weil die Hecktüren nicht schließen','Weil Sattelkupplung bzw. Antriebsachse der Zugmaschine überlastet würden','Weil der Lkw dann schneller fährt','Weil die Maut steigt'],a:1,e:'Vorn liegt die Last auf der Sattelkupplung bzw. der Zugmaschine; deren zulässige Last ist begrenzt.'},
+     {q:'Welches Ladungssicherungsprinzip nutzt du, wenn die Paletten lückenlos an der Stirnwand stehen?',o:['kraftschlüssig','formschlüssig','reibschlüssig','diagonal'],a:1,e:'Formschluss: Die Ladung stützt sich direkt an der Stirnwand bzw. aneinander ab.'}]},
+ {id:'LF',lvl:'S',title:'Freies Beladen',free:true,
+  brief:'Lege eigene Sendungen an und probiere aus (z. B. 33 EP, Mischladungen, Stapeln).',ships:[],q:[]}
+];
+let lm=LMs[0],items=[],curShip=0,selItem=null,lChecked=false,uid=1;
+
+function shipCount(i){return items.filter(it=>it.ship===i).reduce((a,it)=>a+it.stack,0)}
+function ldmStd(s){const pos=s.stack?Math.ceil(s.n/2):s.n;return s.type==='EP'?pos/2.5:pos/2}
+function overl(a,b){return a.x<b.x+b.l&&b.x<a.x+a.l&&a.y<b.y+b.w&&b.y<a.y+a.w}
+function free(r,ignore){if(r.x<0||r.y<0||r.x+r.l>TL+0.01||r.y+r.w>TW+0.01)return false;return !items.some(it=>it!==ignore&&overl(r,it))}
+function dims(type,ori){const p=PT[type];if(ori==='auto')ori=type==='EP'?'laengs':'quer';return ori==='laengs'?{l:p.l,w:p.w}:{l:p.w,w:p.l}}
+function compact(r,ignore){ // nach vorn, dann nach links, wiederholt
+  for(let k=0;k<3;k++){while(r.x>0&&free({...r,x:r.x-1},ignore))r.x-=1;while(r.y>0&&free({...r,y:r.y-1},ignore))r.y-=1}
+  return r}
+function findFree(r){ // nächste freie Position zur Wunschposition
+  if(free(r))return r;let best=null,bd=1e9;
+  for(let x=0;x<=TL-r.l;x+=5)for(let y=0;y<=TW-r.w;y+=4){const c={...r,x,y};const d=Math.abs(x-r.x)*3+Math.abs(y-r.y);if(d<bd&&free(c)){bd=d;best=c}}
+  return best}
+
+function renderLMis(){
+  $('#lMis').innerHTML=LMs.map((m,i)=>`<button data-i="${i}" class="${m===lm?'on':''}"><span class="lvl l${m.lvl}">${m.lvl}</span><b style="display:inline">${m.free?'':m.id+' · '}${esc(m.title)}</b></button>`).join('');
+  $('#lMis').querySelectorAll('button').forEach(b=>b.onclick=()=>{lm=LMs[+b.dataset.i];items=[];curShip=0;selItem=null;lChecked=false;$('#lSample').disabled=true;$('#lRes').innerHTML='';renderLMis();renderLAll()});
+  let h=lm.brief;
+  if(lm.free){h+=`<div style="margin-top:8px">Name <input id="sfN" value="Sendung ${lm.ships.length+1}" style="width:130px"> Palette <select id="sfT"><option>EP</option><option>IP</option></select> Anzahl <input id="sfC" type="number" value="10"> kg/Pal. <input id="sfK" type="number" value="500"> Stopp-Nr. <input id="sfS" type="number" value="1" style="width:60px"> <label><input type="checkbox" id="sfSt"> stapelbar</label> <button class="btn" id="sfAdd">+ Sendung</button> ${lm.ships.length?'<button class="btn sec" id="sfDel">letzte Sendung löschen</button>':''}</div>`}
+  $('#lBrief').innerHTML=h;
+  if(lm.free){$('#sfAdd').onclick=()=>{const n=+$('#sfC').value;if(!(n>0))return;lm.ships.push({name:$('#sfN').value,to:'Stopp '+$('#sfS').value,stop:Math.max(1,+$('#sfS').value||1),type:$('#sfT').value,n,kg:+$('#sfK').value||0,stack:$('#sfSt').checked});renderLMis();renderLAll()};
+    if($('#sfDel'))$('#sfDel').onclick=()=>{const i=lm.ships.length-1;items=items.filter(it=>it.ship!==i);lm.ships.pop();curShip=0;renderLMis();renderLAll()}}
+}
+
+function lMetrics(){
+  const placed=items.length;let kg=0,mom=0;
+  items.forEach(it=>{const w=lm.ships[it.ship].kg*it.stack;kg+=w;mom+=w*(it.x+it.l/2)/100});
+  const cog=kg?mom/kg:0, used=items.reduce((a,it)=>Math.max(a,it.x+it.l),0)/100;
+  // Reihenfolge
+  const ord=[];for(const a of items)for(const b of items){const sa=lm.ships[a.ship].stop,sb=lm.ships[b.ship].stop;if(sb>sa&&b.x>=a.x+a.l-1&&a.y<b.y+b.w&&b.y<a.y+a.w)ord.push([a,b])}
+  const blocked=new Set(ord.map(p=>p[0].id));
+  // Formschluss nach vorn
+  const gaps=items.filter(it=>!(it.x<=1||items.some(o=>o!==it&&Math.abs(o.x+o.l-it.x)<=2&&o.y<it.y+it.w&&it.y<o.y+o.w)));
+  // Stufen
+  const stops=[...new Set(lm.ships.map(s=>s.stop))].sort((a,b)=>a-b);const stages=[];
+  let rem=items.slice();
+  stages.push(stageOf(rem,'Abfahrt'));
+  stops.forEach((s,i)=>{rem=rem.filter(it=>lm.ships[it.ship].stop!==s);if(rem.length&&i<stops.length-1)stages.push(stageOf(rem,'nach Stopp '+s))});
+  return {placed,kg,cog,used,ord,blocked,gaps,stages}
+}
+function stageOf(arr,label){let kg=0,mom=0;arr.forEach(it=>{const w=lm.ships[it.ship].kg*it.stack;kg+=w;mom+=w*(it.x+it.l/2)/100});const cog=kg?mom/kg:0;return {label,kg,cog,lim:kg?limitAt(cog):PAY,ok:!kg||(kg<=limitAt(cog)&&kg<=PAY)}}
+
+function renderShips(){
+  $('#lShips').innerHTML=lm.ships.length?lm.ships.map((s,i)=>{const c=shipCount(i);return `<div class="ship ${i===curShip?'on':''}" data-i="${i}"><span class="sw" style="background:${SCOL[i%6]}"></span><div><b>${esc(s.name)}</b> → ${esc(s.to)}<small>Stopp ${s.stop} · ${s.n} × ${s.type} à ${de(s.kg,0)} kg${s.stack?' · stapelbar (2 Lagen)':''} · geladen <b class="${c===s.n?'ok':''}">${c}/${s.n}</b></small></div></div>`}).join(''):'<p class="small">Noch keine Sendungen angelegt.</p>';
+  $('#lShips').querySelectorAll('.ship').forEach(d=>d.onclick=()=>{curShip=+d.dataset.i;renderShips()});
+}
+
+function renderLAll(){
+  renderShips();
+  const M=lMetrics();
+  // SVG
+  let g=`<svg id="lSvg" viewBox="-100 -46 1580 345" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,Arial" font-size="15">`;
+  g+=`<rect x="-92" y="-6" width="86" height="${TW+12}" rx="14" fill="#16324f"/><text x="-49" y="${TW/2+5}" fill="#fff" text-anchor="middle" font-size="14" transform="rotate(-90 -49 ${TW/2})">Fahrerhaus</text>`;
+  g+=`<rect id="lFloor" x="0" y="0" width="${TL}" height="${TW}" fill="#f4f7fb" stroke="#16324f" stroke-width="4"/>`;
+  for(let m=0;m<=13;m++){const x=m*100;g+=`<line x1="${x}" y1="${TW}" x2="${x}" y2="${TW+10}" stroke="#5d6b7a"/><text x="${x}" y="${TW+28}" text-anchor="middle" fill="#5d6b7a">${m} m</text><line x1="${x}" y1="0" x2="${x}" y2="${TW}" stroke="#e3e9f0"/>`}
+  g+=`<text x="0" y="-14" fill="#5d6b7a">Stirnwand</text><text x="${TL}" y="-14" fill="#5d6b7a" text-anchor="end">Hecktüren (Entladung)</text>`;
+  g+=`<line x1="${TL}" y1="-4" x2="${TL}" y2="${TW+4}" stroke="#e07a1f" stroke-width="8"/>`;
+  if(M.used>0)g+=`<line x1="${M.used*100}" y1="-30" x2="${M.used*100}" y2="${TW+4}" stroke="#c62828" stroke-dasharray="6 4"/><text x="${M.used*100}" y="-32" fill="#c62828" text-anchor="middle">belegt ${de(M.used)} m</text>`;
+  items.forEach(it=>{const s=lm.ships[it.ship];const bl=M.blocked.has(it.id),gp=M.gaps.includes(it);
+    g+=`<g class="it" data-id="${it.id}" style="cursor:grab"><rect x="${it.x+1}" y="${it.y+1}" width="${it.l-2}" height="${it.w-2}" rx="3" fill="${SCOL[it.ship%6]}" fill-opacity="${it.stack>1?1:.82}" stroke="${it===selItem?'#000':bl?'#c62828':'#fff'}" stroke-width="${it===selItem||bl?4:2}" ${gp?'stroke-dasharray="8 5"':''}/>
+    <text x="${it.x+it.l/2}" y="${it.y+it.w/2-2}" fill="#fff" text-anchor="middle" font-size="14" font-weight="700" pointer-events="none">${s.type}${it.stack>1?' ×2':''}</text>
+    <text x="${it.x+it.l/2}" y="${it.y+it.w/2+15}" fill="#fff" text-anchor="middle" font-size="12" pointer-events="none">S${s.stop} · ${de(s.kg*it.stack/1000,2)} t</text></g>`});
+  if(M.kg)g+=`<line x1="${M.cog*100}" y1="${TW+38}" x2="${M.cog*100}" y2="${TW+48}" stroke="#1d2733" stroke-width="3"/><text x="${M.cog*100}" y="${TW+64}" text-anchor="middle" font-weight="700">▲ Schwerpunkt ${de(M.cog)} m</text>`;
+  g+='</svg>';
+  $('#lSvgWrap').innerHTML=g;
+  bindSvg();
+  const lim=M.kg?limitAt(M.cog):PAY;
+  const totLdm=lm.ships.reduce((a,s)=>a+ldmStd(s),0);
+  $('#lKpi').innerHTML=`<div><span>Ladefläche belegt</span><b>${de(M.used)} m</b><span>von 13,60 m</span></div>
+   <div><span>Lademeter nach Rechenstandard (Auftrag)</span><b>${de(totLdm)} LDM</b></div>
+   <div><span>Gewicht geladen</span><b class="${M.kg>PAY?'bad':''}">${de(M.kg/1000,2)} t</b><span>Nutzlast 24,00 t</span></div>
+   <div><span>Schwerpunkt ab Stirnwand</span><b>${M.kg?de(M.cog)+' m':'–'}</b><span>zulässig bei diesem Schwerpunkt: ${de(lim/1000,2)} t</span></div>
+   <div><span>Entladereihenfolge</span><b class="${M.ord.length?'bad':'ok'}">${M.ord.length?'✗ '+M.blocked.size+' Pal. zugestellt':'✓ passt'}</b></div>
+   <div><span>Formschluss nach vorn</span><b class="${M.gaps.length?'warn':'ok'}">${M.gaps.length?M.gaps.length+' Pal. mit Lücke':'✓ lückenlos'}</b><span>gestrichelt = Lücke davor</span></div>`;
+  $('#lStages').innerHTML=`<table><tr><th>Zustand</th><th>Gewicht</th><th>Schwerpunkt</th><th>zulässig</th><th></th></tr>${M.stages.map(s=>`<tr><td>${s.label}</td><td>${de(s.kg/1000,2)} t</td><td>${s.kg?de(s.cog)+' m':'–'}</td><td>${de(Math.min(PAY,s.lim)/1000,2)} t</td><td class="${s.ok?'ok':'bad'}">${s.ok?'✓':'✗'}</td></tr>`).join('')}</table>`;
+  $('#lPlan').innerHTML=planSvg(M.stages);
+  renderSel();
+  renderQ('#lQ',lm.q,'lq'+lm.id);
+}
+function planSvg(stages){
+  const W=520,H=190,L=46,B=30,T=10,sx=x=>L+x/13.6*(W-L-10),sy=k=>H-B-(k/26000)*(H-B-T);
+  let p='';for(let x=0;x<=13.6;x+=0.1)p+=(p?'L':'M')+sx(x).toFixed(1)+','+sy(limitAt(x)).toFixed(1);
+  let g=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,Arial" font-size="11"><rect x="${L}" y="${T}" width="${W-L-10}" height="${H-B-T}" fill="#f4f7fb"/>`;
+  for(let k=0;k<=24000;k+=6000)g+=`<line x1="${L}" x2="${W-10}" y1="${sy(k)}" y2="${sy(k)}" stroke="#d9e0e8"/><text x="${L-4}" y="${sy(k)+4}" text-anchor="end" fill="#5d6b7a">${k/1000} t</text>`;
+  for(let x=0;x<=13;x+=2)g+=`<text x="${sx(x)}" y="${H-B+14}" text-anchor="middle" fill="#5d6b7a">${x} m</text>`;
+  g+=`<path d="${p}L${sx(13.6)},${sy(0)}L${sx(0)},${sy(0)}Z" fill="#2e7d32" fill-opacity=".12"/><path d="${p}" fill="none" stroke="#2e7d32" stroke-width="2.5"/>`;
+  (stages||[]).forEach((s,i)=>{if(!s.kg)return;g+=`<circle cx="${sx(s.cog)}" cy="${sy(s.kg)}" r="5" fill="${s.ok?'#24527e':'#c62828'}"/><text x="${sx(s.cog)+7}" y="${sy(s.kg)-6}" fill="#1d2733">${i===0?'Abfahrt':s.label.replace('nach ','')}</text>`});
+  g+=`<text x="${W-12}" y="${H-4}" text-anchor="end" fill="#5d6b7a">Schwerpunkt ab Stirnwand · grüne Linie = zulässige Nutzlast (Übungswerte)</text></svg>`;
+  return g}
+
+function renderSel(){
+  const b=$('#lSel');if(!selItem){b.classList.add('hidden');return}
+  const s=lm.ships[selItem.ship];b.classList.remove('hidden');
+  b.innerHTML=`<b>Ausgewählt:</b> ${esc(s.name)} · ${s.type}${selItem.stack>1?' (2 Lagen)':''} · Position ${de(selItem.x/100)} m<br>
+  <button class="btn sec" id="sRot">⟳ drehen</button> ${selItem.stack>1?'<button class="btn sec" id="sUn">obere Lage weg</button>':''} <button class="btn sec" id="sDel">🗑 entfernen</button>`;
+  $('#sRot').onclick=()=>{const r={...selItem,l:selItem.w,w:selItem.l};if(free(r,selItem)){selItem.l=r.l;selItem.w=r.w;renderLAll()}else alert('Kein Platz zum Drehen.')};
+  $('#sDel').onclick=()=>{items=items.filter(i=>i!==selItem);selItem=null;renderLAll()};
+  if($('#sUn'))$('#sUn').onclick=()=>{selItem.stack=1;renderLAll()};
+}
+function svgPt(ev){const svg=$('#lSvg');const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function bindSvg(){
+  const svg=$('#lSvg');let drag=null;
+  svg.addEventListener('pointerdown',ev=>{
+    const g=ev.target.closest('.it');const pt=svgPt(ev);
+    if(g){const it=items.find(i=>i.id==g.dataset.id);drag={it,ox:pt.x-it.x,oy:pt.y-it.y,x0:it.x,y0:it.y,moved:false,sx:ev.clientX,sy:ev.clientY};svg.setPointerCapture(ev.pointerId);return}
+    if(pt.x<0||pt.y<0||pt.x>TL||pt.y>TW){selItem=null;renderLAll();return}
+    placeAt(pt.x,pt.y);
+  });
+  svg.addEventListener('pointermove',ev=>{if(!drag)return;if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>6)drag.moved=true;if(!drag.moved)return;
+    const pt=svgPt(ev);drag.it.x=Math.round((pt.x-drag.ox)/5)*5;drag.it.y=Math.round((pt.y-drag.oy)/4)*4;
+    const r=svg.querySelector(`.it[data-id="${drag.it.id}"]`);if(r){r.setAttribute('transform',`translate(${drag.it.x-drag.x0} ${drag.it.y-drag.y0})`)}});
+  svg.addEventListener('pointerup',ev=>{if(!drag)return;const d=drag;drag=null;
+    if(!d.moved){const it=d.it;const s=lm.ships[it.ship];
+      if(it.ship===curShip&&s.stack&&it.stack===1&&shipCount(curShip)<s.n){it.stack=2;selItem=it;renderLAll();return}
+      selItem=(selItem===it?null:it);renderLAll();return}
+    const it=d.it;it.x=Math.min(Math.max(0,it.x),TL-it.l);it.y=Math.min(Math.max(0,it.y),TW-it.w);
+    if(!free(it,it)){it.x=d.x0;it.y=d.y0}
+    selItem=it;renderLAll()});
+}
+function placeAt(px,py){
+  const s=lm.ships[curShip];if(!s){alert('Bitte zuerst eine Sendung anlegen bzw. wählen.');return}
+  if(shipCount(curShip)>=s.n){alert('Diese Sendung ist vollständig geladen. Wähle die nächste Sendung.');return}
+  const d=dims(s.type,$('#lOri').value);
+  let r={x:Math.round((px-d.l/2)/5)*5,y:Math.round((py-d.w/2)/4)*4,l:d.l,w:d.w};
+  r.x=Math.min(Math.max(0,r.x),TL-r.l);r.y=Math.min(Math.max(0,r.y),TW-r.w);
+  r=findFree(r);if(!r){alert('Kein Platz mehr für diese Palette.');return}
+  if($('#lSnap').checked)r=compact(r);
+  const it={id:uid++,ship:curShip,x:r.x,y:r.y,l:r.l,w:r.w,stack:1};items.push(it);selItem=null;renderLAll();
+}
+$('#lPush').onclick=()=>{items.sort((a,b)=>a.x-b.x||a.y-b.y).forEach(it=>{const r=compact({x:it.x,y:it.y,l:it.l,w:it.w},it);it.x=r.x;it.y=r.y});renderLAll()};
+$('#lClear').onclick=()=>{items=[];selItem=null;renderLAll()};
+document.addEventListener('keydown',e=>{if(!selItem||$('#v-load').classList.contains('hidden'))return;if(e.key==='r'||e.key==='R')$('#sRot')?.click();if(e.key==='Delete'||e.key==='Backspace'){if(document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#sDel')?.click()}}});
+
+function sampleLoad(){
+  items=[];let x=0;
+  const order=lm.ships.map((s,i)=>i).sort((a,b)=>lm.ships[b].stop-lm.ships[a].stop);
+  for(const i of order){const s=lm.ships[i];const d=dims(s.type,'auto');const per=Math.floor(TW/d.w);let pos=s.stack?Math.ceil(s.n/2):s.n;let left=s.n;
+    while(pos>0){for(let k=0;k<per&&pos>0;k++){const st=s.stack&&left>=2?2:1;items.push({id:uid++,ship:i,x,y:k*d.w,l:d.l,w:d.w,stack:st});left-=st;pos--}x+=d.l}}
+  selItem=null;renderLAll();
+}
+$('#lCheck').onclick=()=>{
+  const M=lMetrics();const it=[];
+  const comp=lm.ships.every((s,i)=>shipCount(i)===s.n);
+  it.push([comp&&lm.ships.length>0,'Alle Paletten geladen']);
+  it.push([M.kg<=PAY,'Nutzlast 24 t eingehalten']);
+  it.push([M.stages.every(s=>s.ok),'Lastverteilungsplan eingehalten (bei Abfahrt und nach jedem Stopp)']);
+  if(lm.ships.some(s=>s.stop!==lm.ships[0].stop))it.push([M.ord.length===0,'Entladereihenfolge: keine Palette ist zugestellt']);
+  it.push([M.gaps.length===0,'Formschlüssig nach vorn geladen (keine Lücken)']);
+  const qok=checkQ(lm.q,'lq'+lm.id);const ok=it.filter(x=>x[0]).length+qok,n=it.length+(lm.q||[]).length;
+  $('#lRes').innerHTML=`<ul class="tight">${it.map(x=>`<li class="${x[0]?'ok':'bad'}">${x[0]?'✓':'✗'} ${x[1]}</li>`).join('')}${lm.q.length?`<li>${qok} von ${lm.q.length} Fragen richtig</li>`:''}</ul>${ampel(ok,n)}
+  <div class="small">Ladungssicherung nicht vergessen: Auch bei Formschluss nach vorn die Ladung niederzurren und nach hinten sichern (§ 22 StVO).</div>`;
+  lChecked=true;if(!lm.free)$('#lSample').disabled=false;
+};
+$('#lSample').onclick=sampleLoad;
+
+/* =====================================================================
+   WOCHENCHECK
+   ===================================================================== */
+const WQ=[
+ {q:'Herr Aydın lenkt in KW 48: Mo 9 h · Di 10 h · Mi 9 h · Do 10 h · Fr 9 h. Ist das zulässig?',o:['Ja, zulässig','Nein – zu viele 10-h-Tage','Nein – Wochenlenkzeit über 56 h','Nein – Doppelwoche über 90 h'],a:0,e:'47 h ≤ 56 h; zwei 10-h-Tage sind erlaubt.'},
+ {q:'Frau Kühnle plant: Mo 10 h · Di 9 h · Mi 10 h · Do 10 h · Fr 8 h. Ist das zulässig?',o:['Ja, zulässig','Nein – zu viele 10-h-Tage','Nein – Wochenlenkzeit über 56 h','Nein – Doppelwoche über 90 h'],a:1,e:'Dreimal 10 h – erlaubt sind höchstens zwei Verlängerungen je Woche (Art. 6 Abs. 1).'},
+ {q:'Woche 1: Mo 10 · Di 10 · Mi 9 · Do 9 · Fr 9 · Sa 9 h. Woche 2 geplant: Mo–Fr je 8 h. Ist der Plan zulässig?',o:['Ja, zulässig','Nein – zu viele 10-h-Tage','Nein – Wochenlenkzeit über 56 h','Nein – Doppelwoche über 90 h'],a:3,e:'Woche 1 = 56 h (zulässig), Woche 1 + 2 = 96 h > 90 h (Art. 6 Abs. 3). In Woche 2 sind nur 34 h erlaubt.'},
+ {q:'Herr Haas hat in der Vorwoche 50 h gelenkt. Wie viele Stunden darf er in dieser Woche höchstens lenken?',num:40,unit:'h',e:'90 h − 50 h = 40 h (Doppelwoche). Die 56-h-Grenze ist hier nicht entscheidend.'},
+ {q:'Herr Haas hat in der Vorwoche 30 h gelenkt. Wie viele Stunden darf er in dieser Woche höchstens lenken?',num:56,unit:'h',e:'90 h − 30 h = 60 h, aber höchstens 56 h je Woche → 56 h.'},
+ {q:'Ein Fahrer lenkt 2 h, macht 30 min Pause, lenkt 2,5 h, macht 15 min Pause und fährt weiter. Ist die Fahrtunterbrechung korrekt?',o:['Ja, zusammen 45 min','Nein – erst mindestens 15 min, dann mindestens 30 min','Ja, weil er nie länger als 2,5 h am Stück fährt','Nein – Pausen dürfen nie geteilt werden'],a:1,e:'Aufteilung nur als erst ≥ 15 min, dann ≥ 30 min (Art. 7). 30 + 15 erfüllt das nicht.'},
+ {q:'Wie oft darf die tägliche Ruhezeit zwischen zwei wöchentlichen Ruhezeiten auf 9 h verkürzt werden?',num:3,unit:'mal',e:'Höchstens dreimal (Art. 8 Abs. 4).'},
+ {q:'Eine Fahrerin beginnt um 05:00 Uhr. Bis wann muss ihre reguläre tägliche Ruhezeit (11 h) spätestens begonnen haben? (Uhrzeit als Zahl, z. B. 18 für 18:00)',num:18,unit:'Uhr',e:'05:00 + 24 h = 05:00 Uhr am Folgetag; minus 11 h → Beginn spätestens 18:00 Uhr.'},
+ {q:'Seit 01.07.2026 gelten die Lenk- und Ruhezeiten im grenzüberschreitenden Verkehr bereits ab welcher zulässigen Höchstmasse?',o:['über 2,5 t','über 3,5 t','über 7,5 t','über 12 t'],a:0,e:'Über 2,5 t (Art. 2 Abs. 1 Buchst. aa VO 561/2006, Mobilitätspaket). Innerdeutsch bleibt es bei über 3,5 t.'}
+];
+renderQ('#wQ',WQ,'wq');
+$('#wCheck').onclick=()=>{const ok=checkQ(WQ,'wq');$('#wRes').innerHTML=ampel(ok,WQ.length)};
+$('#wReset').onclick=()=>{WQ.forEach((q,i)=>delete answers['wq'+i]);renderQ('#wQ',WQ,'wq');$('#wRes').innerHTML=''};
+
+$('#iPlan').innerHTML=planSvg([]);
+renderTMis();renderTAll();renderLMis();renderLAll();
+</script>
+</body>
+</html>

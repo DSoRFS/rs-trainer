@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incoterms®-Entscheidungsbaum · RFS Spedition</title>
+<style>
+:root{--navy:#16324f;--navy2:#24527e;--acc:#e07a1f;--bg:#f3f5f8;--card:#fff;--ink:#1d2733;--mut:#5d6b7a;--ok:#2e7d32;--bad:#c62828;--line:#d9e0e8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--navy);color:#fff;padding:14px 18px}
+header small{opacity:.8;display:block;font-size:.78rem}
+header h1{margin:4px 0 0;font-size:1.35rem}
+nav{display:flex;gap:6px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;overflow-x:auto}
+nav button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:20px;font-size:.95rem;cursor:pointer;white-space:nowrap;color:var(--ink)}
+nav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+.q{font-size:1.2rem;font-weight:600;margin:0 0 6px}
+.help{color:var(--mut);font-size:.92rem;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:14px;font-size:1rem;cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--navy2);background:#f7fafd}
+.opt b{display:block;margin-bottom:2px}
+.path{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.path span{background:#e8eef5;border-radius:14px;padding:4px 10px;font-size:.82rem;color:var(--navy)}
+.btn{border:0;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:.95rem;cursor:pointer}
+.btn.sec{background:#e8eef5;color:var(--navy)}
+.res h2{margin:0;font-size:2rem;color:var(--navy)}
+.res .sub{color:var(--mut);margin-bottom:12px}
+.badge{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;padding:2px 8px;font-size:.8rem;margin-left:6px;vertical-align:middle}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+td,th{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
+th{background:#eef2f7}
+.kv td:first-child{width:34%;font-weight:600;background:#f8fafc}
+.box{border-left:4px solid var(--acc);background:#fff7ef;padding:10px 12px;border-radius:6px;margin-top:12px}
+.box.blue{border-color:var(--navy2);background:#eef4fb}
+.scroll{overflow-x:auto}
+.case{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.case select{font-size:1rem;padding:8px;border-radius:6px;border:1px solid var(--line);margin-right:8px}
+.fb{margin-top:8px;font-size:.93rem}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.bar{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:6px 0 2px;font-size:.75rem}
+.bar div{display:flex;align-items:center;justify-content:center;color:#fff}
+footer{text-align:center;color:var(--mut);font-size:.78rem;padding:20px}
+.hidden{display:none}
+@media(min-width:700px){.opts.two{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <small>Robert-Franck-Schule · Kaufmann/Kauffrau für Spedition und Logistikdienstleistung · LF 7/8 · 2. AJ</small>
+  <h1>Incoterms® 2020 – Entscheidungsbaum</h1>
+</header>
+<nav>
+  <button data-v="tree" class="on">Entscheidungsbaum</button>
+  <button data-v="table">Übersicht 11 Klauseln</button>
+  <button data-v="cases">Übungsfälle</button>
+</nav>
+<main>
+
+<section id="v-tree">
+  <div class="card" id="tree"></div>
+  <div class="box blue">Beantworte die Fragen aus Sicht des <b>Kaufvertrags</b> zwischen Verkäufer (Exporteur) und Käufer (Importeur). Der Baum führt dich zur passenden Klausel. Mit „Zurück“ kannst du Antworten ändern.</div>
+</section>
+
+<section id="v-table" class="hidden">
+  <div class="card">
+    <p class="q">Die 11 Klauseln im Überblick</p>
+    <p class="help">V = Verkäufer · K = Käufer. Tippe auf eine Zeile für Details.</p>
+    <div class="scroll"><table id="ov"></table></div>
+    <div class="box">Merkhilfe: <b>E</b> = Abholung · <b>F</b> = Haupttransport <u>nicht</u> bezahlt · <b>C</b> = Haupttransport bezahlt, Gefahr geht aber schon im Versandland über (2 kritische Punkte!) · <b>D</b> = Ankunft, Gefahr erst am Bestimmungsort.</div>
+  </div>
+  <div class="card hidden" id="ovdetail"></div>
+</section>
+
+<section id="v-cases" class="hidden">
+  <div class="card">
+    <p class="q">Übungsfälle der Robert-Franck-Spedition</p>
+    <p class="help">Wähle die passende Klausel und prüfe. Du bist Auszubildende/r in der Abteilung Zoll &amp; Außenhandel (Birgit Lang).</p>
+    <div id="caselist"></div>
+    <p id="score" class="fb"></p>
+    <button class="btn sec" id="resetcases">Fälle zurücksetzen</button>
+  </div>
+</section>
+
+<div class="box blue" style="max-width:980px;margin:0 auto 10px">Rechtsstand: Incoterms® 2020 (ICC, gültig seit 01.01.2020). Die ICC hat 2026 die Überarbeitung Richtung Incoterms® 2030 begonnen; eine neue Fassung gibt es noch nicht (Stand 18.11.2026). Im Vertrag immer die Fassung nennen, z. B. „FCA Ludwigsburg, Römerhügelweg 2, Incoterms® 2020“.</div>
+</main>
+<footer>Lernwerkzeug für den Unterricht · Robert-Franck-Spedition GmbH &amp; Co. KG ist ein fiktives Modellunternehmen · Es werden keine Daten gespeichert · So</footer>
+
+<script>
+const C={
+EXW:{n:"Ex Works",de:"Ab Werk",g:"E",t:"alle Transportarten",gef:"Bereitstellung der Ware beim Verkäufer (nicht verladen)",kost:"wie Gefahr – ab Bereitstellung trägt K alle Kosten",aus:"K (V hilft nur auf Verlangen)",ein:"K",vers:"keine Pflicht",lade:"K lädt (V muss nicht verladen)",bsp:"Die Bietigheimer Maschinenbau GmbH stellt ein Ersatzteil im Werk bereit. Der Käufer holt mit eigenem Lkw ab und kümmert sich um alles.",stein:"Für Exporte aus der EU ungünstig: Der Käufer soll die Ausfuhr anmelden, ist aber meist nicht im EU-Zollgebiet ansässig. Besser: FCA.",v:[0,0]},
+FCA:{n:"Free Carrier",de:"Frei Frachtführer",g:"F",t:"alle Transportarten",gef:"Übergabe an den Frachtführer des Käufers am benannten Ort",kost:"wie Gefahr",aus:"V",ein:"K",vers:"keine Pflicht",lade:"Beim Verkäufer: V lädt auf das abholende Fahrzeug. An anderem Ort: V liefert auf dem ankommenden Fahrzeug, K entlädt.",bsp:"Barockstadt Kosmetik GmbH verkauft „FCA Ludwigsburg“. Der Spediteur des Käufers holt an der Rampe ab, Barockstadt lädt und meldet die Ausfuhr an.",stein:"Neu seit 2020: Die Parteien können vereinbaren, dass der Käufer seinen Frachtführer anweist, dem Verkäufer ein Bordkonnossement auszustellen (wichtig beim Akkreditiv).",v:[1,1]},
+FAS:{n:"Free Alongside Ship",de:"Frei Längsseite Schiff",g:"F",t:"nur See- und Binnenschiff",gef:"Ware liegt längsseits des Schiffes im Verschiffungshafen",kost:"wie Gefahr",aus:"V",ein:"K",vers:"keine Pflicht",lade:"K trägt die Kosten der Verladung an Bord",bsp:"Eine sehr große Maschine wird im Hamburger Hafen an die Kaikante gebracht und mit dem Schiffskran verladen.",stein:"Nur für konventionelle Ladung (Massengut, Schwergut). Für Container ungeeignet.",v:[2,2]},
+FOB:{n:"Free On Board",de:"Frei an Bord",g:"F",t:"nur See- und Binnenschiff",gef:"Ware ist an Bord des Schiffes im Verschiffungshafen",kost:"wie Gefahr",aus:"V",ein:"K",vers:"keine Pflicht",lade:"V trägt die Kosten bis an Bord",bsp:"Saigon Bike Components liefert Fahrradrahmen „FOB Cat Lai“ an Asperg E-Bike Systems: Ab Bord trägt Asperg Kosten und Gefahr.",stein:"Für Container besser FCA: Der Container wird schon im Terminal übergeben, die Gefahr ginge bei FOB aber erst an Bord über.",v:[3,3]},
+CPT:{n:"Carriage Paid To",de:"Frachtfrei",g:"C",t:"alle Transportarten",gef:"Übergabe an den ersten Frachtführer (im Versandland)",kost:"V zahlt die Fracht bis zum benannten Bestimmungsort",aus:"V",ein:"K",vers:"keine Pflicht",lade:"V trägt Kosten laut Frachtvertrag (auch Entladung, wenn darin enthalten)",bsp:"Bietigheimer Maschinenbau verkauft Ersatzteile „CPT Chicago O’Hare Airport“: Fracht bezahlt bis Chicago, Gefahr geht in Deutschland über.",stein:"Zwei kritische Punkte: Gefahrenübergang (Versandland) ≠ Kostenübergang (Bestimmungsort).",v:[1,5]},
+CIP:{n:"Carriage and Insurance Paid To",de:"Frachtfrei versichert",g:"C",t:"alle Transportarten",gef:"Übergabe an den ersten Frachtführer (im Versandland)",kost:"V zahlt Fracht und Versicherung bis zum Bestimmungsort",aus:"V",ein:"K",vers:"V – Mindestdeckung ICC (A) „alle Risiken“, 110 % des Warenwerts",lade:"wie CPT",bsp:"Medizintechnik Remseck GmbH liefert Ultraschallzubehör „CIP Bangkok“ per Luftfracht und schließt die Transportversicherung ab.",stein:"Seit 2020 volle Deckung ICC (A) – bei CIF reicht weiterhin ICC (C).",v:[1,5]},
+CFR:{n:"Cost and Freight",de:"Kosten und Fracht",g:"C",t:"nur See- und Binnenschiff",gef:"Ware ist an Bord im Verschiffungshafen",kost:"V zahlt die Seefracht bis zum Bestimmungshafen",aus:"V",ein:"K",vers:"keine Pflicht",lade:"V trägt Verladekosten; Entladung laut Frachtvertrag",bsp:"Spätzle der Schwabenpower AG an Bord in Hamburg, Seefracht bis Baltimore bezahlt, aber ohne Versicherung.",stein:"Zwei kritische Punkte wie bei allen C-Klauseln.",v:[3,4]},
+CIF:{n:"Cost, Insurance and Freight",de:"Kosten, Versicherung und Fracht",g:"C",t:"nur See- und Binnenschiff",gef:"Ware ist an Bord im Verschiffungshafen",kost:"V zahlt Seefracht und Versicherung bis zum Bestimmungshafen",aus:"V",ein:"K",vers:"V – Mindestdeckung ICC (C), 110 % des Warenwerts",lade:"wie CFR",bsp:"Schwabenpower AG verkauft an Ohio Gourmet Foods „CIF Baltimore“ (Lernsituation Incoterms).",stein:"Für Container empfiehlt die ICC eigentlich CIP – in der Praxis wird CIF trotzdem oft genutzt.",v:[3,4]},
+DAP:{n:"Delivered At Place",de:"Geliefert benannter Ort",g:"D",t:"alle Transportarten",gef:"Ware steht entladebereit auf dem ankommenden Fahrzeug am Bestimmungsort",kost:"wie Gefahr",aus:"V",ein:"K (Einfuhrabfertigung, Zoll, EUSt)",vers:"keine Pflicht (V versichert im eigenen Interesse)",lade:"K entlädt",bsp:"Holzmanufaktur Strohgäu liefert Möbel per Lkw „DAP Zürich“ an das Möbelhaus Limmat – unverzollt, Käufer entlädt.",stein:"Verzögert der Käufer die Einfuhrabfertigung, trägt er die Kosten (z. B. Standgeld).",v:[6,6]},
+DPU:{n:"Delivered at Place Unloaded",de:"Geliefert benannter Ort entladen",g:"D",t:"alle Transportarten",gef:"Ware ist am Bestimmungsort entladen",kost:"wie Gefahr",aus:"V",ein:"K",vers:"keine Pflicht",lade:"V entlädt – einzige Klausel mit Entladepflicht des Verkäufers",bsp:"Bietigheimer Maschinenbau liefert eine Anlage in die Werkhalle des Käufers in Mailand und entlädt mit Kran.",stein:"Löste 2020 die Klausel DAT ab; der Ort muss kein Terminal mehr sein.",v:[7,7]},
+DDP:{n:"Delivered Duty Paid",de:"Geliefert verzollt",g:"D",t:"alle Transportarten",gef:"Ware steht entladebereit am Bestimmungsort, verzollt",kost:"wie Gefahr – inkl. Einfuhrabgaben",aus:"V",ein:"V (Einfuhrabfertigung, Zoll, Einfuhrumsatzsteuer)",vers:"keine Pflicht",lade:"K entlädt",bsp:"Asperg E-Bike Systems liefert an einen Fachhändler in Oslo „DDP Oslo“ – inklusive norwegischer Einfuhrabgaben.",stein:"Maximale Verkäuferpflicht. Problem: V muss im Einfuhrland verzollen können (Registrierung, Erstattung der EUSt).",v:[6,6]}
+};
+const STAGES=["Werk V","Verladen","Kai Versandhafen","an Bord / 1. Frachtführer","Bestimmungshafen","Bestimmungsort","Bestimmungsort (Fahrzeug)","entladen"];
+
+const T={
+start:{q:"Wer organisiert und bezahlt den Haupttransport?",h:"Haupttransport = die lange Strecke, z. B. Seefracht, Luftfracht oder der grenzüberschreitende Lkw-Transport.",o:[["Der Käufer","Er beauftragt selbst einen Spediteur oder Frachtführer.","buy"],["Der Verkäufer","Er schließt den Frachtvertrag für die Hauptstrecke ab und zahlt ihn.","sell"]]},
+buy:{q:"Wird die Ware im Seehafen direkt ans Schiff übergeben?",h:"Nur bei konventioneller Seefracht (Massengut, Schwergut). Container, Lkw, Bahn oder Luftfracht → „Nein“.",o:[["Ja, Seefracht ohne Container","Übergabe an der Kaikante oder an Bord.","buysea"],["Nein","Container, Lkw, Bahn, Luft oder Übergabe im Inland.","buyany"]]},
+buyany:{q:"Muss der Verkäufer die Ausfuhr anmelden und die Ware dem Frachtführer des Käufers übergeben?",h:"Beim Verkäufer bedeutet „übergeben“: auf das abholende Fahrzeug laden.",o:[["Nein – der Käufer holt nur ab","Ware wird bereitgestellt, nicht verladen. Käufer erledigt alles.",":EXW"],["Ja","Verkäufer verlädt bzw. liefert zum benannten Ort und macht die Ausfuhr.",":FCA"]]},
+buysea:{q:"Wo endet die Lieferpflicht des Verkäufers?",h:"Ab diesem Punkt trägt der Käufer Kosten und Gefahr.",o:[["Längsseits des Schiffes","Ware liegt an der Kaikante im Verschiffungshafen.",":FAS"],["An Bord des Schiffes","Verkäufer zahlt auch die Verladung an Bord.",":FOB"]]},
+sell:{q:"Wo soll die Gefahr auf den Käufer übergehen?",h:"Achtung: Wer die Fracht bezahlt, trägt nicht automatisch die Gefahr!",o:[["Schon im Versandland","Bei Übergabe an den ersten Frachtführer bzw. an Bord – der Verkäufer zahlt aber die Fracht bis zum Ziel.","c"],["Erst am Bestimmungsort","Der Verkäufer trägt Kosten und Gefahr bis zum Ziel.","d"]]},
+c:{q:"Seefracht mit Gefahrenübergang an Bord (ohne Container)?",h:"Für Container, Luftfracht, Lkw und Bahn → „Nein“.",o:[["Ja, Seefracht konventionell","Gefahr geht an Bord im Verschiffungshafen über.","csea"],["Nein","Gefahr geht bei Übergabe an den ersten Frachtführer über.","cany"]]},
+cany:{q:"Muss der Verkäufer eine Transportversicherung für den Käufer abschließen?",h:"",o:[["Ja","Versicherung mit Deckung ICC (A), 110 % des Warenwerts.",":CIP"],["Nein","Nur Fracht bis zum Bestimmungsort.",":CPT"]]},
+csea:{q:"Muss der Verkäufer eine Transportversicherung für den Käufer abschließen?",h:"",o:[["Ja","Mindestdeckung ICC (C), 110 % des Warenwerts.",":CIF"],["Nein","Nur Seefracht bis zum Bestimmungshafen.",":CFR"]]},
+d:{q:"Muss der Verkäufer die Ware am Bestimmungsort entladen?",h:"",o:[["Ja","Verkäufer entlädt am benannten Ort.",":DPU"],["Nein","Ware wird entladebereit auf dem Fahrzeug zur Verfügung gestellt.","dd"]]},
+dd:{q:"Übernimmt der Verkäufer auch die Einfuhrabfertigung und die Einfuhrabgaben?",h:"Einfuhrabgaben = Zoll und Einfuhrumsatzsteuer im Bestimmungsland.",o:[["Ja","Ware wird verzollt geliefert.",":DDP"],["Nein","Käufer verzollt und zahlt die Einfuhrabgaben.",":DAP"]]}
+};
+let hist=[];
+function esc(s){return s.replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]))}
+function render(){
+  const el=document.getElementById('tree');
+  const cur=hist.length?hist[hist.length-1]:{node:"start"};
+  const path=hist.map(h=>`<span>${esc(h.ans)}</span>`).join("");
+  if(cur.res){el.innerHTML=(path?`<div class="path">${path}</div>`:"")+resultHTML(cur.res)+`<p style="margin-top:14px"><button class="btn sec" onclick="back()">← Zurück</button> <button class="btn" onclick="restart()">Neu starten</button></p>`;return;}
+  const n=T[cur.node];
+  el.innerHTML=(path?`<div class="path">${path}</div>`:"")+`<p class="q">${n.q}</p>`+(n.h?`<p class="help">${n.h}</p>`:"")+
+  `<div class="opts two">${n.o.map((o,i)=>`<button class="opt" onclick="pick(${i})"><b>${o[0]}</b>${o[1]}</button>`).join("")}</div>`+
+  (hist.length?`<p style="margin-top:14px"><button class="btn sec" onclick="back()">← Zurück</button></p>`:"");
+}
+function pick(i){const cur=hist.length?hist[hist.length-1]:{node:"start"};const o=T[cur.node].o[i];
+  if(o[2][0]===":")hist.push({ans:o[0],res:o[2].slice(1)});else hist.push({ans:o[0],node:o[2]});render();window.scrollTo({top:0,behavior:"smooth"});}
+function back(){hist.pop();render()}
+function restart(){hist=[];render()}
+function bar(k){const v=C[k].v;const cols=[];for(let i=0;i<8;i++){const c=i<=v[0]?"#24527e":"#e07a1f";cols.push(`<div style="flex:1;background:${c}"></div>`)}
+ return `<div style="font-size:.8rem;color:var(--mut)">Gefahr: <b style="color:#24527e">blau = Verkäufer</b> · <b style="color:#e07a1f">orange = Käufer</b></div><div class="bar">${cols.join("")}</div><div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--mut)"><span>Werk Verkäufer</span><span>Bestimmungsort</span></div>`}
+function resultHTML(k){const c=C[k];return `<div class="res"><h2>${k} <span class="badge">${c.g}-Gruppe</span></h2><div class="sub">${c.n} – ${c.de} · ${c.t}</div>
+${bar(k)}
+<table class="kv" style="margin-top:12px">
+<tr><td>Gefahrenübergang</td><td>${c.gef}</td></tr>
+<tr><td>Kostenübergang</td><td>${c.kost}</td></tr>
+<tr><td>Ausfuhrabfertigung</td><td>${c.aus}</td></tr>
+<tr><td>Einfuhrabfertigung</td><td>${c.ein}</td></tr>
+<tr><td>Transportversicherung</td><td>${c.vers}</td></tr>
+<tr><td>Be- und Entladen</td><td>${c.lade}</td></tr>
+</table>
+<div class="box blue"><b>Beispiel Robert-Franck-Spedition:</b> ${c.bsp}</div>
+<div class="box"><b>Stolperstein:</b> ${c.stein}</div></div>`}
+render();
+
+// Overview
+const ov=document.getElementById('ov');
+ov.innerHTML=`<tr><th>Klausel</th><th>Transport</th><th>Gefahrenübergang</th><th>Fracht Haupt&shy;lauf</th><th>Versich.</th><th>Ausfuhr</th><th>Einfuhr</th></tr>`+
+Object.keys(C).map(k=>{const c=C[k];const fr=["C","D"].includes(c.g)?"V":"K";const vs=k==="CIP"?"V (ICC A)":k==="CIF"?"V (ICC C)":"–";
+return `<tr style="cursor:pointer" onclick="detail('${k}')"><td><b>${k}</b><br><small>${c.de}</small></td><td>${c.t.startsWith("nur")?"See/Binnen":"alle"}</td><td>${c.gef}</td><td>${fr}</td><td>${vs}</td><td>${c.aus.split(" ")[0]}</td><td>${c.ein.split(" ")[0]}</td></tr>`}).join("");
+function detail(k){const d=document.getElementById('ovdetail');d.classList.remove('hidden');d.innerHTML=resultHTML(k);d.scrollIntoView({behavior:"smooth"})}
+
+// Cases
+const CASES=[
+["Die Schwabenpower AG verkauft Spätzle an Ohio Gourmet Foods (USA). Laut Kaufvertrag zahlt Schwabenpower die Seefracht bis Baltimore und schließt eine Transportversicherung ab. Die Gefahr geht über, sobald die Ware in Hamburg an Bord ist.","CIF","Seefracht, Verkäufer zahlt Fracht + Versicherung, Gefahr an Bord → CIF Baltimore. (Für Container wäre CIP die von der ICC empfohlene Klausel.)"],
+["Die Medizintechnik Remseck GmbH liefert Ultraschallzubehör per Luftfracht nach Bangkok. Sie zahlt die Luftfracht bis Bangkok und die Transportversicherung. Die Gefahr geht bei Übergabe an den Luftfrachtspediteur in Deutschland über.","CIP","Nicht-See-Transport, Verkäufer zahlt Fracht und Versicherung, Gefahr im Versandland → CIP Bangkok (Versicherung ICC A)."],
+["Ein Kunde aus Chicago kauft Kosmetik bei der Barockstadt Kosmetik GmbH. Sein eigener Spediteur holt an der Rampe in Ludwigsburg ab. Barockstadt verlädt die Paletten und meldet die Ausfuhr an.","FCA","Käufer organisiert den Haupttransport, Verkäufer verlädt und macht die Ausfuhr → FCA Ludwigsburg."],
+["Die Holzmanufaktur Strohgäu liefert Möbel per Lkw an das Möbelhaus Limmat in Zürich. Sie trägt Kosten und Gefahr bis zur Rampe in Zürich. Verzollen und entladen muss der Käufer.","DAP","Gefahr am Bestimmungsort, keine Entladung, keine Einfuhrabgaben → DAP Zürich."],
+["Asperg E-Bike Systems verkauft E-Bikes an einen Fachhändler in Oslo. Asperg liefert bis vor die Tür des Händlers und bezahlt auch Zoll und Einfuhrumsatzsteuer in Norwegen.","DDP","Verkäufer übernimmt auch die Einfuhr → DDP Oslo (maximale Verkäuferpflicht)."],
+["Ein Käufer holt ein Ersatzteil mit eigenem Transporter bei der Bietigheimer Maschinenbau GmbH ab. Er lädt selbst und kümmert sich auch um alle Formalitäten.","EXW","Nur Bereitstellung, Käufer lädt und erledigt alles → EXW Bietigheim-Bissingen (bei Ausfuhr aus der EU besser FCA)."],
+["Die Neckarchemie GmbH verkauft 900 t Granulat als Massengut. Der Käufer chartert das Seeschiff. Neckarchemie trägt Kosten und Gefahr, bis die Ware in Rotterdam an Bord ist.","FOB","Konventionelle Seefracht, Käufer organisiert Haupttransport, Lieferung an Bord → FOB Rotterdam."],
+["Die Bietigheimer Maschinenbau GmbH verkauft eine Anlage an einen Kunden in Mailand. Sie zahlt den Lkw-Transport bis Mailand und lässt die Anlage dort in der Werkhalle mit Kran abladen. Erst dann geht die Gefahr über.","DPU","Gefahr am Bestimmungsort nach dem Entladen → DPU Mailand (einzige Klausel mit Entladepflicht des Verkäufers)."]
+];
+const opts=Object.keys(C);
+function renderCases(){document.getElementById('caselist').innerHTML=CASES.map((c,i)=>`<div class="case"><b>Fall ${i+1}</b><p style="margin:6px 0 10px">${c[0]}</p>
+<select id="s${i}"><option value="">– Klausel wählen –</option>${opts.map(o=>`<option>${o}</option>`).join("")}</select><button class="btn" onclick="check(${i})">Prüfen</button><div class="fb" id="f${i}"></div></div>`).join("");document.getElementById('score').textContent=""}
+const solved={};
+function check(i){const v=document.getElementById('s'+i).value,f=document.getElementById('f'+i);if(!v){f.className="fb bad";f.textContent="Bitte zuerst eine Klausel wählen.";return}
+ if(v===CASES[i][1]){f.className="fb ok";f.innerHTML="✔ Richtig! "+CASES[i][2];solved[i]=true}else{f.className="fb bad";f.innerHTML="✘ Noch nicht. Tipp: Nutze den Entscheidungsbaum – Wer zahlt den Haupttransport? Wo geht die Gefahr über?"}
+ const n=Object.keys(solved).length;document.getElementById('score').textContent=`Gelöst: ${n} von ${CASES.length}`}
+document.getElementById('resetcases').onclick=()=>{for(const k in solved)delete solved[k];renderCases()};
+renderCases();
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ ["tree","table","cases"].forEach(v=>document.getElementById('v-'+v).classList.toggle('hidden',v!==b.dataset.v));});
+</script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape Room Logistikkalkulation · RFS Spedition</title>
+<style>
+:root{--navy:#16324f;--dark:#0f1e2e;--acc:#f0a03c;--ink:#1d2733;--mut:#5d6b7a;--ok:#2e7d32;--bad:#c62828;--line:#d9e0e8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--dark);color:var(--ink);line-height:1.45}
+header{background:linear-gradient(135deg,#0f1e2e,#16324f);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header small{opacity:.75;display:block;font-size:.78rem}
+header h1{margin:4px 0 0;font-size:1.3rem}
+.timer{font-family:ui-monospace,Consolas,monospace;font-size:1.5rem;background:#000;color:#f0a03c;padding:6px 12px;border-radius:8px}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:12px;padding:18px;margin-bottom:14px}
+.story{background:#fdf6e9;border-left:5px solid var(--acc)}
+.locks{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 0 14px}
+.lock{background:#22374f;color:#fff;border-radius:8px;text-align:center;padding:8px 0;font-size:.8rem;cursor:pointer;border:2px solid transparent}
+.lock .ic{font-size:1.3rem;display:block}
+.lock.open{background:#2e7d32}
+.lock.cur{border-color:var(--acc)}
+.lock.locked{opacity:.5;cursor:default}
+h2{margin:0 0 4px;color:var(--navy)}
+.sub{color:var(--mut);margin:0 0 12px}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:8px 0;display:block;overflow-x:auto}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:#eef2f7}
+td.r{text-align:right;white-space:nowrap}
+.code{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+.code label{font-size:.8rem;color:var(--mut);display:block}
+input{font-size:1.2rem;padding:10px;border:2px solid var(--line);border-radius:8px;width:170px;font-family:ui-monospace,Consolas,monospace}
+.btn{border:0;background:var(--navy);color:#fff;padding:12px 18px;border-radius:8px;font-size:1rem;cursor:pointer}
+.btn.acc{background:var(--acc);color:#1d2733;font-weight:600}
+.btn.sec{background:#e8eef5;color:var(--navy)}
+.fb{margin-top:10px;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.hint{background:#eef4fb;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:.93rem}
+.letter{display:inline-block;width:44px;height:52px;line-height:52px;text-align:center;font-size:1.8rem;font-weight:700;background:#16324f;color:#f0a03c;border-radius:8px;margin:3px}
+.letter.empty{background:#e3e9f0;color:#e3e9f0}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hidden{display:none}
+footer{text-align:center;color:#9fb0c2;font-size:.78rem;padding:20px}
+ul{padding-left:20px}
+@media(max-width:560px){.locks{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div><small>Robert-Franck-Schule · Kaufmann/Kauffrau für Spedition und Logistikdienstleistung · LF 11/12 · 3. AJ</small><h1>🔒 Escape Room: Das gesperrte Angebot</h1></div>
+  <div class="timer" id="timer">00:00</div>
+</header>
+<main>
+<section id="intro" class="card story">
+  <h2>Montag, 18.01.2027, 7:45 Uhr – Robert-Franck-Logistik GmbH, Kornwestheim</h2>
+  <p>Martina Seiz von der <b>Weinkellerei Neckarhalde eG</b> will ab 01.03.2027 520 Paletten Wein bei uns einlagern. Um 9:00 Uhr kommt sie ins Büro – und will ein Angebot sehen.</p>
+  <p>Das Problem: Lisa Wendt (Logistikplanung &amp; Kalkulation) ist krank. Ihr Kalkulationsprogramm hat sich nach einem Update gesperrt. Es öffnet sich nur, wenn ihr <b>sieben Schlösser</b> knackt – jedes mit einer Kennzahl aus dem Lager.</p>
+  <p>Jedes geöffnete Schloss verrät einen <b>Buchstaben</b>. Am Ende bilden die Buchstaben das Lösungswort.</p>
+  <ul>
+    <li>Arbeitet im Team (2–4 Personen), Taschenrechner erlaubt.</li>
+    <li>Pro Schloss gibt es zwei Tipps – sie kosten Zeit (+2 Min. je Tipp).</li>
+    <li>Ziel: unter 45 Minuten. Zahlen mit Komma oder Punkt eingeben.</li>
+  </ul>
+  <button class="btn acc" id="start">Escape Room starten</button>
+</section>
+
+<section id="game" class="hidden">
+  <div class="locks" id="locks"></div>
+  <div class="card" id="room"></div>
+  <div class="card"><b>Gefundene Buchstaben:</b><div id="letters" style="margin-top:6px"></div></div>
+</section>
+
+<section id="final" class="card hidden"></section>
+</main>
+<footer>Lernwerkzeug · Robert-Franck-Spedition GmbH &amp; Co. KG / Robert-Franck-Logistik GmbH sind fiktive Modellunternehmen · Werte laut Stammdatenblatt (Lager Kornwestheim) · keine Datenspeicherung · So</footer>
+
+<script>
+function h(s){let x=5381;for(const c of s)x=((x<<5)+x+c.charCodeAt(0))>>>0;return x.toString(36)}
+function norm(v,d){const t=String(v).trim().replace(/\s/g,"").replace(/€|%|tage|tag/gi,"");if(!t)return null;const n=parseFloat(t.replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."));return isNaN(n)?null:n.toFixed(d)}
+const fmt=(n,d=2)=>Number(n).toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+const ROOMS=[
+{title:"Schloss 1 – Das Bestandsbuch",sub:"Durchschnittlicher Lagerbestand",letter:"T",
+ body:`<p>Im Regal liegt das Bestandsbuch für die Spätzle der <b>Schwabenpower AG</b> (Trockenlager Kornwestheim, Jahr 2026). Lisa Wendt hat auf einen Zettel geschrieben: <i>„Für die Kennzahlen brauche ich zuerst den Ø Lagerbestand – genau, nicht aus der Jahresinventur!“</i></p>
+ <table><tr><th>Stichtag</th><th>Bestand (Paletten)</th><th>Stichtag</th><th>Bestand (Paletten)</th></tr>
+ <tr><td>01.01. (AB)</td><td class="r">2.200</td><td>31.07.</td><td class="r">2.400</td></tr>
+ <tr><td>31.01.</td><td class="r">2.250</td><td>31.08.</td><td class="r">2.350</td></tr>
+ <tr><td>28.02.</td><td class="r">2.300</td><td>30.09.</td><td class="r">2.600</td></tr>
+ <tr><td>31.03.</td><td class="r">2.500</td><td>31.10.</td><td class="r">3.050</td></tr>
+ <tr><td>30.04.</td><td class="r">2.650</td><td>30.11.</td><td class="r">3.250</td></tr>
+ <tr><td>31.05.</td><td class="r">2.900</td><td>31.12.</td><td class="r">2.800</td></tr>
+ <tr><td>30.06.</td><td class="r">2.550</td><td></td><td></td></tr></table>`,
+ fields:[{l:"Ø Lagerbestand (Paletten)",d:0}],hash:"",
+ tips:["Genaueste Methode: Anfangsbestand + 12 Monatsendbestände.","(AB + Summe der 12 Monatsendbestände) ÷ 13. Die Summe aller 13 Werte beträgt 33.800."]},
+{title:"Schloss 2 – Die Umschlagsuhr",sub:"Umschlagshäufigkeit und Lagerdauer",letter:"O",
+ body:`<p>An der Wand hängt eine Uhr mit zwei Zeigern. Darunter steht: <i>„2026 wurden 31.200 Paletten Spätzle ausgelagert. Wie oft hat sich der Bestand umgeschlagen – und wie viele Tage lag eine Palette im Durchschnitt?“</i></p>
+ <p>Verwende den Ø Lagerbestand aus Schloss 1. Rechne das Jahr mit 360 Tagen.</p>`,
+ fields:[{l:"Umschlagshäufigkeit",d:2},{l:"Ø Lagerdauer (Tage)",d:2}],hash:"",
+ tips:["Umschlagshäufigkeit = Auslagerungen (Verbrauch) ÷ Ø Lagerbestand.","Lagerdauer = 360 ÷ Umschlagshäufigkeit."]},
+{title:"Schloss 3 – Die Kostenfalle",sub:"Lagerungskosten je Stellplatz und Monat",letter:"B",
+ body:`<p>Jetzt geht es um die <b>Halle B (Trockenlager)</b>, in die der Wein kommen soll: 5.000 Palettenstellplätze, im Durchschnitt zu 85 % belegt. Auf Lisas Schreibtisch liegt die Kostenliste für 2027. <b>Achtung:</b> Die Kalkulation arbeitet mit kalkulatorischen Kosten – nicht alles gehört hinein!</p>
+ <table><tr><th>Kostenposition</th><th>Betrag</th></tr>
+ <tr><td>kalkulatorische Abschreibung Gebäude</td><td class="r">96.000 € / Jahr</td></tr>
+ <tr><td>bilanzielle Abschreibung Gebäude (Finanzbuchhaltung)</td><td class="r">80.000 € / Jahr</td></tr>
+ <tr><td>kalkulatorische Zinsen</td><td class="r">54.000 € / Jahr</td></tr>
+ <tr><td>Darlehenszinsen an die Kreissparkasse</td><td class="r">38.000 € / Jahr</td></tr>
+ <tr><td>Instandhaltung</td><td class="r">12.000 € / Jahr</td></tr>
+ <tr><td>Versicherung Gebäude</td><td class="r">18.600 € / Jahr</td></tr>
+ <tr><td>Energie (Licht, Heizung)</td><td class="r">4.200 € / Monat</td></tr>
+ <tr><td>kalkulatorische Abschreibung Regale</td><td class="r">24.000 € / Jahr</td></tr></table>
+ <p>Gesucht: Lagerungskosten je <b>belegtem</b> Stellplatz und Monat.</p>`,
+ fields:[{l:"€ je Stellplatz und Monat",d:2}],hash:"",
+ tips:["Bilanzielle Abschreibung und Darlehenszinsen sind Werte der Finanzbuchhaltung. In der Kalkulation werden sie durch kalkulatorische Abschreibung und kalkulatorische Zinsen ersetzt – also weglassen. Energie auf das Jahr hochrechnen!","Summe Jahr = 96.000 + 54.000 + 12.000 + 18.600 + 50.400 + 24.000. Dann ÷ 12 Monate ÷ belegte Stellplätze (5.000 × 85 %)."]},
+{title:"Schloss 4 – Die Rampe",sub:"Umschlagkosten je Palette",letter:"A",
+ body:`<p>An Tor 3 steht ein Schubmaststapler mit einem Zahlenschloss. Auf dem Schichtplan steht:</p>
+ <ul><li>Lagerarbeiter: 33,00 € je Stunde (inkl. Lohnnebenkosten)</li><li>Stapler: 14,40 € je Stunde</li><li>Zeitbedarf: 3 Minuten je Ein- <u>oder</u> Auslagerung einer Palette (Arbeiter + Stapler gleichzeitig)</li></ul>
+ <p>Wie hoch sind die Kosten für eine Ein- bzw. Auslagerung?</p>`,
+ fields:[{l:"€ je Palette",d:2}],hash:"",
+ tips:["Arbeiter und Stapler arbeiten zusammen – die Stundensätze werden addiert.","(33,00 + 14,40) € je Stunde ÷ 60 Min. × 3 Min."]},
+{title:"Schloss 5 – Die Pick-Station",sub:"Kommissionierkosten je Pick",letter:"N",
+ body:`<p>Am Kommissionierwagen blinkt ein Display: <i>„Kosten je Pick? Bitte auf <b>4 Nachkommastellen</b> eingeben.“</i></p>
+ <p>Ein Kommissionierer kostet 33,00 € je Stunde und schafft im Weinbereich 80 Picks je Stunde.</p>`,
+ fields:[{l:"€ je Pick (4 Nachkommastellen)",d:4}],hash:"",
+ tips:["Stundensatz ÷ Leistung je Stunde.","33,00 € ÷ 80 Picks"]},
+{title:"Schloss 6 – Die Selbstkosten",sub:"Monatliche Selbstkosten für die Weinkellerei",letter:"E",
+ body:`<p>Jetzt kommt alles zusammen. Die Anfrage von Martina Seiz (Weinkellerei Neckarhalde eG) je Monat:</p>
+ <table><tr><th>Leistung</th><th>Menge je Monat</th></tr>
+ <tr><td>Lagerbestand (belegte Stellplätze)</td><td class="r">520 Paletten</td></tr>
+ <tr><td>Einlagerungen</td><td class="r">200 Paletten</td></tr>
+ <tr><td>Auslagerungen</td><td class="r">200 Paletten</td></tr>
+ <tr><td>Picks (Kommissionierung)</td><td class="r">1.500</td></tr></table>
+ <p>Zusätzlich fallen für die <b>Lagerverwaltung 0,40 €</b> je Stellplatz und Monat an. Verwende deine Ergebnisse aus Schloss 3, 4 und 5 (Pick mit 4 Nachkommastellen).</p>`,
+ fields:[{l:"Selbstkosten je Monat (€)",d:2}],hash:"",
+ tips:["Drei Bausteine: Lagerung (Stellplätze × [Lagerungskosten + Verwaltung]), Umschlag (Ein- + Auslagerungen × Umschlagkosten), Kommissionierung (Picks × Kosten je Pick).","520 × 5,40 € + 400 × 2,37 € + 1.500 × 0,4125 €"]},
+{title:"Schloss 7 – Das Angebot",sub:"Angebotspreis mit Gewinnzuschlag",letter:"G",
+ body:`<p>Letztes Schloss! Robert Franck Junior hat per Mail geschrieben: <i>„Wir kalkulieren bei Neukunden in der Lagerlogistik mit 10 % Gewinnzuschlag auf die Selbstkosten.“</i></p>
+ <p>Wie hoch ist das monatliche Angebot (netto) an die Weinkellerei? Auf Cent runden.</p>`,
+ fields:[{l:"Angebotspreis je Monat (€)",d:2}],hash:"",
+ tips:["Gewinnzuschlag wird auf die Selbstkosten aus Schloss 6 gerechnet.","Selbstkosten × 1,10 – kaufmännisch auf 2 Nachkommastellen runden."]}
+];
+// Hashes der Lösungen (keine Klartext-Lösungen im Quelltext)
+const H=["yjc6fh","2zxg03","yjeaw8","yjbzsf","y6nnjj","9b2pzl","cfapc7"];
+const FINAL="kn6wf9";
+
+let open=[],cur=0,tipsUsed=0,penalty=0,t0=null,tick=null,shown={};
+function timer(){const s=Math.floor((Date.now()-t0)/1000)+penalty*60;document.getElementById('timer').textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");return s}
+document.getElementById('start').onclick=()=>{document.getElementById('intro').classList.add('hidden');document.getElementById('game').classList.remove('hidden');t0=Date.now();tick=setInterval(timer,1000);render();};
+function render(){
+ document.getElementById('locks').innerHTML=ROOMS.map((r,k)=>{const o=open.includes(k),av=k<=open.length;return `<div class="lock ${o?"open":""} ${k===cur?"cur":""} ${!av?"locked":""}" data-k="${k}"><span class="ic">${o?"🔓":"🔒"}</span>${k+1}</div>`}).join("");
+ document.querySelectorAll('.lock').forEach(l=>l.onclick=()=>{const k=+l.dataset.k;if(k<=open.length){cur=k;render()}});
+ const r=ROOMS[cur],done=open.includes(cur);
+ document.getElementById('room').innerHTML=`<h2>${r.title}</h2><p class="sub">${r.sub}</p>${r.body}
+ ${done?`<p class="fb ok">🔓 Geöffnet! Buchstabe: <span class="letter" style="width:38px;height:44px;line-height:44px;font-size:1.4rem">${r.letter}</span></p>${cur<6?`<button class="btn" onclick="go(${cur+1})">Weiter zu Schloss ${cur+2} →</button>`:""}`:
+ `<div class="code" id="codebox">${r.fields.map((f,i)=>`<div><label>${f.l}</label><input id="f${i}" inputmode="decimal" autocomplete="off"></div>`).join("")}<button class="btn acc" id="try">Schloss öffnen</button></div>
+ <div class="fb" id="fb"></div>
+ <p style="margin-top:12px"><button class="btn sec" id="tipbtn">💡 Tipp (+2 Min.)</button></p><div id="tips">${(shown[cur]||0)>0?r.tips.slice(0,shown[cur]).map((t,i)=>`<div class="hint"><b>Tipp ${i+1}:</b> ${t}</div>`).join(""):""}</div>`}`;
+ if(!done){document.getElementById('try').onclick=tryOpen;document.querySelectorAll('#codebox input').forEach(e=>e.addEventListener('keydown',ev=>{if(ev.key==="Enter")tryOpen()}));
+  document.getElementById('tipbtn').onclick=()=>{const n=shown[cur]||0;if(n>=2){document.getElementById('fb').className="fb";document.getElementById('fb').textContent="Keine weiteren Tipps für dieses Schloss.";return}shown[cur]=n+1;tipsUsed++;penalty+=2;timer();render();};
+  const f0=document.getElementById('f0');if(f0)f0.focus();}
+ document.getElementById('letters').innerHTML=ROOMS.map((r,k)=>`<span class="letter ${open.includes(k)?"":"empty"}">${open.includes(k)?r.letter:"?"}</span>`).join("");
+}
+function resetGame(){open=[];cur=0;tipsUsed=0;penalty=0;shown={};clearInterval(tick);document.getElementById('timer').textContent="00:00";document.getElementById('final').classList.add('hidden');document.getElementById('final').innerHTML="";document.getElementById('game').classList.add('hidden');document.getElementById('intro').classList.remove('hidden');window.scrollTo(0,0)}
+function go(k){cur=k;render();window.scrollTo({top:0,behavior:"smooth"})}
+function tryOpen(){const r=ROOMS[cur];const vals=r.fields.map((f,i)=>norm(document.getElementById('f'+i).value,f.d));const fb=document.getElementById('fb');
+ if(vals.some(v=>v===null)){fb.className="fb bad";fb.textContent="Bitte alle Felder mit einer Zahl ausfüllen.";return}
+ if(h(vals.join("|"))===H[cur]){open.push(cur);open=[...new Set(open)];if(open.length===7){showFinal();return}render();}
+ else{fb.className="fb bad";fb.textContent="✘ Das Schloss bleibt zu. Prüft euren Rechenweg – oder holt euch einen Tipp.";const b=document.getElementById('codebox');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}}
+function showFinal(){render();const f=document.getElementById('final');f.classList.remove('hidden');
+ f.innerHTML=`<h2>Alle sieben Schlösser sind offen!</h2><p>Eure Buchstaben: <b style="font-size:1.4rem;letter-spacing:4px">${ROOMS.map(r=>r.letter).join("")}</b></p>
+ <p>Bringt sie in die richtige Reihenfolge. Das Lösungswort ist das, was Martina Seiz um 9:00 Uhr auf dem Tisch haben will.</p>
+ <div class="code"><div><label>Lösungswort</label><input id="fw" autocomplete="off" style="text-transform:uppercase"></div><button class="btn acc" id="fwb">Programm entsperren</button></div><div class="fb" id="ffb"></div>`;
+ document.getElementById('fwb').onclick=finalCheck;document.getElementById('fw').addEventListener('keydown',e=>{if(e.key==="Enter")finalCheck()});f.scrollIntoView({behavior:"smooth"});}
+function finalCheck(){const v=document.getElementById('fw').value.trim().toUpperCase();if(h(v)!==FINAL){const b=document.getElementById('ffb');b.className="fb bad";b.textContent="✘ Noch nicht. Tipp: Was schickt man einem Kunden, bevor er unterschreibt?";return}
+ clearInterval(tick);const s=timer();const m=Math.floor(s/60);
+ document.getElementById('game').classList.add('hidden');
+ document.getElementById('final').innerHTML=`<h2>🎉 Entsperrt – das ANGEBOT ist fertig!</h2>
+ <p>Um 8:58 Uhr liegt das Angebot für die Weinkellerei Neckarhalde eG ausgedruckt auf dem Tisch. Martina Seiz kann kommen.</p>
+ <p><b>Eure Zeit:</b> ${String(m).padStart(2,"0")}:${String(s%60).padStart(2,"0")} Min. (davon ${penalty} Strafminuten für ${tipsUsed} Tipps) – ${m<45?"🟢 unter 45 Minuten, Top-Team!":"🟡 geschafft – nächstes Mal schneller!"}</p>
+ <h2 style="margin-top:16px">Ergebnissicherung</h2>
+ <table><tr><th>Kennzahl</th><th>Formel</th><th>Ergebnis</th></tr>
+ <tr><td>Ø Lagerbestand</td><td>(AB + 12 Monatsendbestände) ÷ 13</td><td class="r">2.600 Paletten</td></tr>
+ <tr><td>Umschlagshäufigkeit</td><td>Auslagerungen ÷ Ø Lagerbestand</td><td class="r">12</td></tr>
+ <tr><td>Ø Lagerdauer</td><td>360 ÷ Umschlagshäufigkeit</td><td class="r">30 Tage</td></tr>
+ <tr><td>Lagerungskosten</td><td>kalk. Kosten ÷ 12 ÷ belegte Stellplätze</td><td class="r">5,00 € / Stellplatz / Monat</td></tr>
+ <tr><td>Umschlagkosten</td><td>(Arbeiter + Stapler) je Std. ÷ 60 × Min.</td><td class="r">2,37 € / Palette</td></tr>
+ <tr><td>Kommissionierkosten</td><td>Stundensatz ÷ Picks je Std.</td><td class="r">0,4125 € / Pick</td></tr>
+ <tr><td>Selbstkosten Weinkellerei</td><td>Lagerung + Umschlag + Kommissionierung</td><td class="r">4.374,75 € / Monat</td></tr>
+ <tr><td>Angebotspreis</td><td>Selbstkosten × 1,10</td><td class="r">4.812,23 € / Monat</td></tr></table>
+ <div class="hint"><b>★ Zusatzaufgabe für schnelle Teams:</b> Laut Preisblatt der Robert-Franck-Logistik kostet Lagergeld 6,00 € je Stellplatz und Monat, Ein- und Auslagerung je 2,40 € und ein Pick 0,45 €. Berechnet den Preis nach Preisblatt, den Gewinn in € und in % der Selbstkosten. Welches Angebot würdet ihr Frau Seiz machen? Begründet.
+ <details style="margin-top:6px"><summary>Lösung anzeigen</summary>520 × 6,00 + 400 × 2,40 + 1.500 × 0,45 = 3.120,00 + 960,00 + 675,00 = <b>4.755,00 €</b>. Gewinn 4.755,00 − 4.374,75 = <b>380,25 €</b> = 8,69 % der Selbstkosten. Das Preisblatt liegt unter dem 10-%-Angebot, deckt aber die Selbstkosten – als Neukunden-Angebot vertretbar (Argumente: Kundengewinnung, langfristiger Vertrag, Auslastung der Halle B).</details></div>
+ <p style="margin-top:14px"><button class="btn sec" onclick="resetGame()">Nochmal spielen</button></p>`;
+ window.scrollTo({top:0,behavior:"smooth"});}
+</script>
+</body>
+</html>

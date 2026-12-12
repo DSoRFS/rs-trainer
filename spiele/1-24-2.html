@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aufbau- und Ablauforganisation · Lernspiel RFS</title>
+<style>
+:root{--navy:#3c3c3b;--n2:#5a5a58;--acc:#f28c00;--yel:#f0d200;--bg:#f3f4f6;--ink:#1f2328;--mut:#5d646d;--ok:#2e7d32;--bad:#c62828;--line:#dcdfe3;--soft:#fff8cc}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--navy);color:#fff;padding:12px 16px;border-bottom:4px solid var(--yel)}
+header small{opacity:.8;display:block;font-size:.76rem}
+header h1{margin:3px 0 0;font-size:1.25rem}
+nav{display:flex;gap:6px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;overflow-x:auto}
+nav button{border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:18px;font-size:.9rem;cursor:pointer;white-space:nowrap;color:var(--ink)}
+nav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+nav button.done::after{content:" ✔";color:var(--ok)}
+nav button.on.done::after{color:#9be29f}
+main{max-width:880px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:12px}
+h2{margin:0 0 6px;font-size:1.15rem}
+.sub{color:var(--mut);margin:0 0 12px;font-size:.93rem}
+.story{border-left:5px solid var(--acc);background:#fff7ec}
+.gl{display:grid;gap:10px}
+@media(min-width:640px){.gl{grid-template-columns:1fr 1fr}}
+.gcard{border:2px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;background:#fff;text-align:left;font-size:.95rem;color:var(--ink)}
+.gcard:hover{border-color:var(--acc)}
+.gcard b{display:block;font-size:1.02rem}
+.gcard .ty{display:inline-block;background:#eee;border-radius:10px;padding:1px 8px;font-size:.75rem;margin-bottom:4px}
+.btn{border:0;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:.98rem;cursor:pointer}
+.btn.acc{background:var(--acc);color:#1f2328;font-weight:600}
+.btn.sec{background:#eceef1;color:var(--navy)}
+.btn:disabled{opacity:.5;cursor:default}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:11px 12px;margin-bottom:8px;font-size:.98rem;cursor:pointer;color:var(--ink)}
+.opt:hover:not([disabled]){border-color:var(--n2)}
+.opt.right{border-color:var(--ok);background:#eaf6ea}
+.opt.wrong{border-color:var(--bad);background:#fdecec}
+.opt.sel{border-color:var(--acc);background:#fff4e5}
+.q{font-size:1.08rem;font-weight:600;margin:4px 0 12px}
+.ctx{background:#f6f7f9;border-radius:8px;padding:9px 11px;margin-bottom:10px;font-size:.92rem}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:.85rem}
+.prog{height:7px;background:#e3e6ea;border-radius:6px;overflow:hidden;margin:5px 0 12px}
+.prog div{height:100%;background:var(--acc);transition:width .3s}
+.exp{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:.93rem}
+.exp.ok{background:#eaf6ea;border-left:4px solid var(--ok)}
+.exp.bad{background:#fdecec;border-left:4px solid var(--bad)}
+input.num,input.txt,select{font-size:1.05rem;padding:9px;border:2px solid var(--line);border-radius:8px}
+input.num{width:170px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+label.l{font-size:.8rem;color:var(--mut);display:block}
+.res{text-align:center}
+.big{font-size:2.4rem;font-weight:700;color:var(--navy)}
+.ampel{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.dot{width:24px;height:24px;border-radius:50%;background:#ddd}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pi{border:2px solid var(--line);background:#fff;border-radius:8px;padding:9px;font-size:.9rem;cursor:pointer;text-align:left;color:var(--ink);min-height:44px}
+.pi.sel{border-color:var(--acc);background:#fff4e5}
+.pi.ok{border-color:var(--ok);background:#eaf6ea;cursor:default;opacity:.75}
+.pi.no{border-color:var(--bad);background:#fdecec}
+.catbtns{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.item{font-size:1.08rem;font-weight:600;background:#f6f7f9;border-radius:10px;padding:16px;text-align:center;margin-bottom:12px;min-height:70px;display:flex;align-items:center;justify-content:center}
+.sl{list-style:none;padding:0;margin:0}
+.sl li{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px;background:#fff}
+.sl li span{flex:1}
+.sl li.ok{border-color:var(--ok);background:#eaf6ea}.sl li.no{border-color:var(--bad);background:#fdecec}
+.sl button{border:0;background:#eceef1;border-radius:6px;padding:6px 10px;font-size:1rem;cursor:pointer}
+.gap{line-height:2.3}
+.gap select{font-size:.95rem;padding:4px;margin:0 2px}
+.gap select.ok{border-color:var(--ok);background:#eaf6ea}.gap select.no{border-color:var(--bad);background:#fdecec}
+.locks{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:5px;margin-bottom:10px}
+.lock{background:#5a5a58;color:#fff;border-radius:8px;text-align:center;padding:6px 0;font-size:.78rem;cursor:pointer;border:2px solid transparent}
+.lock.open{background:var(--ok)}.lock.cur{border-color:var(--acc)}.lock.na{opacity:.45;cursor:default}
+.letter{display:inline-block;width:38px;height:46px;line-height:46px;text-align:center;font-size:1.5rem;font-weight:700;background:var(--navy);color:var(--yel);border-radius:8px;margin:2px}
+.letter.e{background:#e3e6ea;color:#e3e6ea}
+.hint{background:#f1f5fa;border-radius:8px;padding:9px 11px;margin-top:7px;font-size:.92rem}
+.timer{font-family:ui-monospace,Consolas,monospace;background:#111;color:var(--acc);padding:3px 9px;border-radius:6px}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:6px 0;display:block;overflow-x:auto}
+td,th{border:1px solid var(--line);padding:5px 7px;text-align:left}
+th{background:#f1f2f4}
+.tfb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hidden{display:none}
+footer{text-align:center;color:var(--mut);font-size:.76rem;padding:18px}
+.path span{display:inline-block;background:#eceef1;border-radius:12px;padding:3px 9px;font-size:.8rem;margin:0 4px 6px 0}
+</style>
+</head>
+<body>
+<header><small id="hd"></small><h1 id="ht"></h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<footer>Digitales Lernspiel · Robert-Franck-Schule · Robert-Franck-Spedition GmbH &amp; Co. KG ist ein fiktives Modellunternehmen · keine Anmeldung, keine Datenspeicherung · So</footer>
+<script>
+const D={"id": "1-24-2", "title": "Aufbau- und Ablauforganisation", "head": "Robert-Franck-Schule · Kaufmann/Kauffrau für Spedition und Logistikdienstleistung · LF 2 · ergänzende Einheit (nicht prüfungsrelevant)", "folder": "4 Nicht prüfungsrelevante Einheiten/24 Organisation und Personal", "file": "1-24-2_DL_WSP_Aufbau-Ablauforganisation_18-11-2026.html", "story": "Sophie Bucher fragt: „Wer ist eigentlich mein Chef – Herr Krämer oder Herr Bauer?“ Und abends um 19:00 Uhr muss der Hauptlauf nach Hamburg pünktlich abfahren.", "storyTitle": "Lernsituation", "games": [{"type": "cat", "title": "Stelle, Instanz, Stab oder Abteilung?", "intro": "", "desc": "6 Beispiele", "cats": ["Stelle", "Instanz", "Stabsstelle", "Abteilung"], "items": [["Peter Wagner führt als Hallenmeister die Lagerarbeiter.", 1], ["Dr. Martin Lehmann berät die Geschäftsführung in Gefahrgutfragen.", 2], ["Hanna Lorenz prüft Frachtrechnungen.", 0], ["Seefracht mit Tim Schwarz und Elena Popescu", 3], ["Andreas Keller leitet die Ladungsverkehre.", 1], ["Katrin Sommer, Qualitätsmanagement-Beauftragte", 2]]}, {"type": "cat", "title": "Welches Leitungssystem?", "intro": "", "desc": "4 Fälle", "cats": ["Einliniensystem", "Mehrliniensystem", "Stabliniensystem", "Spartenorganisation"], "items": [["jede Stelle hat genau einen Vorgesetzten", 0], ["ein Fahrer bekommt Weisungen von Disposition, Fuhrpark und Gefahrgut", 1], ["Linie + beratende Stellen ohne Weisungsbefugnis", 2], ["Gliederung nach Landverkehre, Sea &amp; Air, Kontraktlogistik", 3]]}, {"type": "quiz", "title": "Der Abendablauf (kritischer Weg)", "intro": "", "desc": "", "q": [{"q": "Entladen 17:00–17:45; Scannen ab 17:15 (45 min); Bordero nach Scannen (20 min); Beladen nach Entladen (60 min); Sicherung nach Beladen (15 min). Wann ist alles fertig?", "o": ["19:00 Uhr", "18:20 Uhr", "18:45 Uhr", "19:20 Uhr"], "a": 0, "e": "Entladen (bis 17:45) → Beladen (bis 18:45) → Sicherung (bis 19:00)."}, {"q": "Welche Vorgänge liegen auf dem kritischen Weg?", "o": ["Entladen – Beladen – Ladungssicherung", "Scannen – Bordero", "nur Bordero", "alle"], "a": 0, "e": ""}, {"q": "Wie viele Minuten Puffer hat das Bordero (fertig um 18:20 Uhr, Abfahrt 19:00 Uhr)?", "n": 40, "u": "min", "e": "19:00 − 18:20"}]}]};
+const $=s=>document.querySelector(s);
+const done={};
+function h(s){let x=5381;for(const c of s)x=((x<<5)+x+c.charCodeAt(0))>>>0;return x.toString(36)}
+function sh(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function pnum(s){s=String(s).trim().replace(/\s/g,"").replace(/€|%|kg|km|t$|m³|tage|tag|std\.?|h$|min\.?|sdr|szr|usd|lm|ldm/gi,"");if(!s)return NaN;return parseFloat(s.replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."))}
+function fmt(n,d){if(d===undefined)d=(Math.round(n*100)%100)?2:0;return Number(n).toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function esc(s){return String(s)}
+function ampel(p){const c=p>=0.8?"#2e7d32":p>=0.5?"#f2b705":"#c62828";
+ const t=p>=0.8?"Grün – sicher! Weiter so.":p>=0.5?"Gelb – auf gutem Weg. Wiederhole die Fehler und spiele noch einmal.":"Rot – noch einmal üben. Lies im Unterrichtsmaterial nach und versuche es erneut.";
+ return `<div class="ampel"><div class="dot" style="background:${p<0.5?c:"#ddd"}"></div><div class="dot" style="background:${p>=0.5&&p<0.8?c:"#ddd"}"></div><div class="dot" style="background:${p>=0.8?c:"#ddd"}"></div></div><p>${t}</p>`}
+function resultBox(score,total,extra,gi){done[gi]=true;nav();
+ return `<div class="card res"><h2>Auswertung</h2><div class="big">${score} / ${total}</div>${ampel(total?score/total:0)}${extra||""}<p><button class="btn acc" onclick="openGame(${gi})">Nochmal spielen</button> <button class="btn sec" onclick="home()">Zur Übersicht</button></p></div>`}
+const TYPES={quiz:"Quiz",tf:"Richtig oder falsch?",pairs:"Begriffe zuordnen",cat:"Sortieren in Gruppen",sort:"Reihenfolge",gap:"Lückentext",escape:"Escape Room",tree:"Entscheidungsbaum"};
+let cur=-1;
+function nav(){$("#nav").innerHTML=`<button class="${cur<0?"on":""}" onclick="home()">Start</button>`+D.games.map((g,i)=>`<button class="${cur===i?"on":""} ${done[i]?"done":""}" onclick="openGame(${i})">${g.title}</button>`).join("")}
+function home(){cur=-1;nav();clearTimers();
+ $("#main").innerHTML=`<div class="card story"><h2>${D.storyTitle||"Lernsituation"}</h2><p>${D.story}</p></div>
+ <div class="card"><h2>Wähle ein Spiel</h2><div class="gl">${D.games.map((g,i)=>`<button class="gcard" onclick="openGame(${i})"><span class="ty">${TYPES[g.type]}</span><b>${g.title}${done[i]?" ✔":""}</b>${g.desc||""}</button>`).join("")}</div></div><div class="card" style="font-size:.85rem;color:var(--mut)"><b>So geht's:</b> Spiel antippen, Aufgaben lösen, am Ende siehst du deine Auswertung mit Ampel. Es werden keine Daten gespeichert – nach dem Neuladen beginnt alles von vorn.<br><b>Für Lehrkräfte:</b> Ablauf und alle Lösungen stehen in der Datei „Lehrerhinweise“ im Ordner „Digitale Lernspiele“.</div>`;window.scrollTo(0,0)}
+let timers=[];function clearTimers(){timers.forEach(clearInterval);timers=[]}
+function openGame(i){cur=i;nav();clearTimers();const g=D.games[i];
+ $("#main").innerHTML=`<div class="card"><h2>${g.title}</h2>${g.intro?`<p class="sub">${g.intro}</p>`:""}<div id="g"></div></div>`;
+ ({quiz:gQuiz,tf:gTF,pairs:gPairs,cat:gCat,sort:gSort,gap:gGap,escape:gEsc,tree:gTree})[g.type](g,i,$("#g"));window.scrollTo(0,0)}
+
+/* QUIZ */
+function gQuiz(g,gi,el){const qs=g.shuffle===false?g.q.slice():sh(g.q).slice(0,g.n||g.q.length);let k=0,sc=0,wr=[];
+ function show(){const q=qs[k];
+  el.innerHTML=`<div class="meta"><span>Frage ${k+1} von ${qs.length}</span><span>${sc} Punkte</span></div><div class="prog"><div style="width:${k/qs.length*100}%"></div></div>
+  ${q.ctx?`<div class="ctx">${q.ctx}</div>`:""}<p class="q">${q.q}</p><div id="a"></div><div id="e"></div><p><button class="btn hidden" id="nx">Weiter →</button></p>`;
+  const A=el.querySelector("#a");let ans=false;
+  const fin=(ok,sol)=>{ans=true;if(ok)sc++;else wr.push(q.q);el.querySelector("#e").innerHTML=`<div class="exp ${ok?"ok":"bad"}"><b>${ok?"✔ Richtig!":"✘ Leider falsch."}</b>${sol?" Lösung: "+sol+".":""}${q.e?"<br>"+q.e:""}</div>`;const b=el.querySelector("#nx");b.classList.remove("hidden");b.textContent=k<qs.length-1?"Weiter →":"Auswertung →";b.onclick=()=>{k++;k<qs.length?show():el.innerHTML=resultBox(sc,qs.length,wr.length?`<p><b>Wiederholen:</b></p><ul style="text-align:left">${wr.map(w=>`<li>${w}</li>`).join("")}</ul>`:"",gi)};};
+  if(q.o){A.innerHTML=sh(q.o.map((t,j)=>j)).map(j=>`<button class="opt" data-j="${j}">${q.o[j]}</button>`).join("");
+   A.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(ans)return;const j=+b.dataset.j;A.querySelectorAll(".opt").forEach(x=>{x.disabled=true;const xj=+x.dataset.j;if(xj===q.a)x.classList.add("right");else if(xj===j)x.classList.add("wrong")});fin(j===q.a)});}
+  else{A.innerHTML=`<div class="row"><input class="num" id="ni" inputmode="decimal" placeholder="Ergebnis"><span>${q.u||""}</span><button class="btn" id="ok">Prüfen</button></div>`;
+   const go=()=>{if(ans)return;const v=pnum(el.querySelector("#ni").value);if(isNaN(v))return;el.querySelector("#ni").disabled=true;fin(Math.abs(v-q.n)<=(q.tol??0.011),fmt(q.n,q.d)+" "+(q.u||""))};
+   el.querySelector("#ok").onclick=go;el.querySelector("#ni").addEventListener("keydown",e=>{if(e.key==="Enter")go()});}
+ }show()}
+/* TRUE/FALSE */
+function gTF(g,gi,el){const it=sh(g.items);let k=0,sc=0,wr=[];
+ function show(){const s=it[k];el.innerHTML=`<div class="meta"><span>Aussage ${k+1} von ${it.length}</span><span>${sc} richtig</span></div><div class="prog"><div style="width:${k/it.length*100}%"></div></div><div class="item">${s[0]}</div><div class="tfb"><button class="btn" style="background:var(--ok)" id="t">✔ Richtig</button><button class="btn" style="background:var(--bad)" id="f">✘ Falsch</button></div><div id="e"></div><p><button class="btn hidden" id="nx">Weiter →</button></p>`;
+  const go=v=>{el.querySelector("#t").disabled=el.querySelector("#f").disabled=true;const ok=v===s[1];if(ok)sc++;else wr.push(s[0]);el.querySelector("#e").innerHTML=`<div class="exp ${ok?"ok":"bad"}"><b>${ok?"✔ Stimmt!":"✘ Nein."}</b> Die Aussage ist <b>${s[1]?"richtig":"falsch"}</b>. ${s[2]||""}</div>`;const b=el.querySelector("#nx");b.classList.remove("hidden");b.onclick=()=>{k++;k<it.length?show():el.innerHTML=resultBox(sc,it.length,wr.length?`<p><b>Diese Aussagen nochmal ansehen:</b></p><ul style="text-align:left">${wr.map(w=>`<li>${w}</li>`).join("")}</ul>`:"",gi)}};
+  el.querySelector("#t").onclick=()=>go(true);el.querySelector("#f").onclick=()=>go(false);}show()}
+/* PAIRS */
+function gPairs(g,gi,el){const P=sh(g.pairs).slice(0,g.n||8);const L=sh(P.map((p,i)=>i)),R=sh(P.map((p,i)=>i));let sel=null,ok=0,err=0;
+ el.innerHTML=`<p class="sub">Tippe links einen Begriff und rechts die passende Erklärung an.</p><div class="meta"><span id="st">0 von ${P.length} Paaren</span><span id="er">0 Fehler</span></div><div class="pairs"><div id="L"></div><div id="R"></div></div><div id="rs"></div>`;
+ el.querySelector("#L").innerHTML=L.map(i=>`<button class="pi" data-s="L" data-i="${i}" style="width:100%;margin-bottom:6px"><b>${P[i][0]}</b></button>`).join("");
+ el.querySelector("#R").innerHTML=R.map(i=>`<button class="pi" data-s="R" data-i="${i}" style="width:100%;margin-bottom:6px">${P[i][1]}</button>`).join("");
+ el.querySelectorAll(".pi").forEach(b=>b.onclick=()=>{if(b.classList.contains("ok"))return;
+  if(!sel||sel.dataset.s===b.dataset.s){if(sel)sel.classList.remove("sel");sel=b;b.classList.add("sel");return}
+  const a=sel,c=b;sel=null;a.classList.remove("sel");
+  if(a.dataset.i===c.dataset.i){a.classList.add("ok");c.classList.add("ok");ok++}else{err++;a.classList.add("no");c.classList.add("no");setTimeout(()=>{a.classList.remove("no");c.classList.remove("no")},600)}
+  el.querySelector("#st").textContent=`${ok} von ${P.length} Paaren`;el.querySelector("#er").textContent=`${err} Fehler`;
+  if(ok===P.length)el.querySelector("#rs").innerHTML=resultBox(Math.max(P.length-err,0),P.length,`<p>${err} Fehlversuche</p>`,gi)});}
+/* CATEGORIES */
+function gCat(g,gi,el){const it=sh(g.items);let k=0,sc=0,wr=[];
+ function show(){const s=it[k];el.innerHTML=`<div class="meta"><span>${k+1} von ${it.length}</span><span>${sc} richtig</span></div><div class="prog"><div style="width:${k/it.length*100}%"></div></div><div class="item">${s[0]}</div><div class="catbtns">${g.cats.map((c,j)=>`<button class="opt" style="margin:0;text-align:center" data-j="${j}">${c}</button>`).join("")}</div><div id="e"></div><p><button class="btn hidden" id="nx">Weiter →</button></p>`;
+  el.querySelectorAll(".catbtns .opt").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;el.querySelectorAll(".catbtns .opt").forEach(x=>{x.disabled=true;if(+x.dataset.j===s[1])x.classList.add("right");else if(x===b)x.classList.add("wrong")});const ok=j===s[1];if(ok)sc++;else wr.push(s[0]+" → "+g.cats[s[1]]);
+   el.querySelector("#e").innerHTML=`<div class="exp ${ok?"ok":"bad"}"><b>${ok?"✔ Richtig!":"✘ Falsch."}</b> ${s[0]} gehört zu <b>${g.cats[s[1]]}</b>. ${s[2]||""}</div>`;const nb=el.querySelector("#nx");nb.classList.remove("hidden");nb.onclick=()=>{k++;k<it.length?show():el.innerHTML=resultBox(sc,it.length,wr.length?`<ul style="text-align:left">${wr.map(w=>`<li>${w}</li>`).join("")}</ul>`:"",gi)}});}show()}
+/* SORT */
+function gSort(g,gi,el){let ord=sh(g.items.map((t,i)=>i));if(ord.every((v,i)=>v===i))ord.reverse();let tries=0;
+ function show(chk){el.innerHTML=`<p class="sub">Bringe die Schritte mit ▲ ▼ in die richtige Reihenfolge.</p><ul class="sl">${ord.map((v,p)=>`<li class="${chk?(v===p?"ok":"no"):""}"><b>${p+1}.</b><span>${g.items[v]}</span><button data-p="${p}" data-d="-1">▲</button><button data-p="${p}" data-d="1">▼</button></li>`).join("")}</ul><p><button class="btn acc" id="ck">Prüfen</button></p><div id="e"></div>`;
+  el.querySelectorAll(".sl button").forEach(b=>b.onclick=()=>{const p=+b.dataset.p,q=p+ +b.dataset.d;if(q<0||q>=ord.length)return;[ord[p],ord[q]]=[ord[q],ord[p]];show()});
+  el.querySelector("#ck").onclick=()=>{tries++;const r=ord.filter((v,p)=>v===p).length;if(r===ord.length){show(true);el.querySelector("#e").innerHTML=resultBox(Math.max(ord.length-(tries-1),0),ord.length,`<p>Geschafft im ${tries}. Versuch.${g.e?"<br>"+g.e:""}</p>`,gi);el.querySelector("#ck").disabled=true}else{show(true);el.querySelector("#e").innerHTML=`<div class="exp bad">${r} von ${ord.length} stehen richtig (grün). Verschiebe die roten und prüfe erneut.</div>`}};}
+ show()}
+/* GAP */
+function gGap(g,gi,el){let n=0;const pool=[];const html=g.text.replace(/\{\{(.+?)\}\}/g,(m,c)=>{const opts=c.split("|");pool.push(opts[0]);return `<select data-a="${n++}"><option value="">…</option>${sh(opts).map(o=>`<option>${o}</option>`).join("")}</select>`});
+ el.innerHTML=`<p class="sub">Wähle in jeder Lücke den passenden Begriff.</p><div class="gap">${html}</div><p><button class="btn acc" id="ck">Prüfen</button></p><div id="e"></div>`;
+ el.querySelector("#ck").onclick=()=>{let r=0;el.querySelectorAll(".gap select").forEach(s=>{const ok=s.value===pool[+s.dataset.a];s.className=ok?"ok":"no";if(ok)r++});
+  el.querySelector("#e").innerHTML=r===pool.length?resultBox(r,pool.length,g.e?`<p>${g.e}</p>`:"",gi):`<div class="exp bad">${r} von ${pool.length} Lücken richtig. Korrigiere die roten Lücken und prüfe erneut.</div>`};}
+/* TREE */
+function gTree(g,gi,el){let hist=[];
+ function show(){const c=hist.length?hist[hist.length-1]:{n:g.start};const path=hist.length?`<div class="path">${hist.map(x=>`<span>${x.a}</span>`).join("")}</div>`:"";
+  if(c.r){const r=g.res[c.r];el.innerHTML=path+`<div class="exp ok" style="font-size:1rem"><b style="font-size:1.2rem">${r[0]}</b><br>${r[1]}</div><p><button class="btn sec" id="bk">← Zurück</button> <button class="btn" id="rs">Neu starten</button></p>`;done[gi]=true;nav();
+   el.querySelector("#bk").onclick=()=>{hist.pop();show()};el.querySelector("#rs").onclick=()=>{hist=[];show()};return}
+  const nd=g.nodes[c.n];el.innerHTML=path+`<p class="q">${nd.q}</p>${nd.h?`<p class="sub">${nd.h}</p>`:""}${nd.o.map((o,j)=>`<button class="opt" data-j="${j}"><b>${o[0]}</b>${o[1]?"<br><small>"+o[1]+"</small>":""}</button>`).join("")}${hist.length?`<p><button class="btn sec" id="bk">← Zurück</button></p>`:""}`;
+  el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const o=nd.o[+b.dataset.j];hist.push(o[2][0]===":"?{a:o[0],r:o[2].slice(1)}:{a:o[0],n:o[2]});show()});
+  const bk=el.querySelector("#bk");if(bk)bk.onclick=()=>{hist.pop();show()};}
+ show();if(g.cases){const cdiv=document.createElement("div");cdiv.innerHTML=`<h2 style="margin-top:18px">Übungsfälle</h2>`+g.cases.map((c,j)=>`<div class="ctx"><b>Fall ${j+1}:</b> ${c[0]}<div class="row" style="margin-top:6px"><select id="cs${j}"><option value="">– wählen –</option>${Object.keys(g.res).map(k=>`<option value="${k}">${g.res[k][0]}</option>`).join("")}</select><button class="btn" data-j="${j}">Prüfen</button></div><div id="cf${j}"></div></div>`).join("");el.parentNode.appendChild(cdiv);
+  cdiv.querySelectorAll("button[data-j]").forEach(b=>b.onclick=()=>{const j=+b.dataset.j,v=cdiv.querySelector("#cs"+j).value,c=g.cases[j];cdiv.querySelector("#cf"+j).innerHTML=v===c[1]?`<div class="exp ok">✔ Richtig! ${c[2]||""}</div>`:`<div class="exp bad">✘ Noch nicht – nutze den Entscheidungsbaum oben.</div>`})}}
+/* ESCAPE */
+function gEsc(g,gi,el){let open=[],c=0,shown={},pen=0,t0=Date.now();
+ const tm=document.createElement("div");
+ function time(){const s=Math.floor((Date.now()-t0)/1000)+pen*60;return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+ timers.push(setInterval(()=>{const t=el.querySelector("#tm");if(t)t.textContent=time()},1000));
+ function norm(v,f){if(f.t){return String(v).trim().toUpperCase().replace(/\s+/g," ")}const n=pnum(v);return isNaN(n)?null:n.toFixed(f.d||0)}
+ function show(){const L=g.locks[c],isO=open.includes(c);
+  el.innerHTML=`<div class="meta" style="margin-bottom:8px"><span>Schloss ${c+1} von ${g.locks.length}</span><span class="timer" id="tm">${time()}</span></div>
+  <div class="locks">${g.locks.map((x,j)=>`<div class="lock ${open.includes(j)?"open":""} ${j===c?"cur":""} ${j>open.length?"na":""}" data-j="${j}">${open.includes(j)?"🔓":"🔒"}<br>${j+1}</div>`).join("")}</div>
+  <h2>${L.title}</h2><div>${L.text}</div>
+  ${isO?`<div class="exp ok">🔓 Offen! Buchstabe: <span class="letter">${L.letter}</span></div>${c<g.locks.length-1?`<p><button class="btn" id="nx">Weiter zu Schloss ${c+2} →</button></p>`:""}`:
+  `<div class="row" id="cb" style="margin-top:10px">${L.f.map((f,j)=>`<div><label class="l">${f.l}</label><input class="${f.t?"txt":"num"}" id="f${j}" autocomplete="off"></div>`).join("")}<button class="btn acc" id="tr">Öffnen</button></div><div id="fb"></div>
+  <p><button class="btn sec" id="tp">💡 Tipp (+2 Min.)</button></p>${(shown[c]||[]).length?"":""}<div>${L.tips.slice(0,shown[c]||0).map((t,j)=>`<div class="hint"><b>Tipp ${j+1}:</b> ${t}</div>`).join("")}</div>`}
+  <div style="margin-top:12px"><b>Buchstaben:</b><br>${g.locks.map((x,j)=>`<span class="letter ${open.includes(j)?"":"e"}">${open.includes(j)?x.letter:"?"}</span>`).join("")}</div>`;
+  el.querySelectorAll(".lock").forEach(x=>x.onclick=()=>{const j=+x.dataset.j;if(j<=open.length){c=j;show()}});
+  const nx=el.querySelector("#nx");if(nx)nx.onclick=()=>{c++;show()};
+  if(!isO){const tr=()=>{const v=L.f.map((f,j)=>norm(el.querySelector("#f"+j).value,f));const fb=el.querySelector("#fb");if(v.some(x=>x===null||x==="")){fb.innerHTML=`<div class="exp bad">Bitte alle Felder ausfüllen.</div>`;return}
+    if(h(v.join("|"))===L.h){open.push(c);if(open.length===g.locks.length)fin();else show()}else{fb.innerHTML=`<div class="exp bad">✘ Das Schloss bleibt zu. Rechenweg prüfen oder Tipp holen.</div>`;const b=el.querySelector("#cb");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}};
+   el.querySelector("#tr").onclick=tr;el.querySelectorAll("#cb input").forEach(x=>x.addEventListener("keydown",e=>{if(e.key==="Enter")tr()}));
+   el.querySelector("#tp").onclick=()=>{const n=shown[c]||0;if(n>=L.tips.length)return;shown[c]=n+1;pen+=2;show()};}
+ }
+ function fin(){el.innerHTML=`<h2>Alle Schlösser offen!</h2><p>Deine Buchstaben: <b style="font-size:1.3rem;letter-spacing:3px">${g.locks.map(x=>x.letter).join("")}</b></p><p>${g.wordHint}</p><div class="row"><div><label class="l">Lösungswort</label><input class="txt" id="fw" autocomplete="off"></div><button class="btn acc" id="fwb">Prüfen</button></div><div id="ff"></div>`;
+  const chk=()=>{const v=el.querySelector("#fw").value.trim().toUpperCase();if(h(v)!==g.wh){el.querySelector("#ff").innerHTML=`<div class="exp bad">✘ Noch nicht. Ordne die Buchstaben neu.</div>`;return}
+   clearTimers();const tt=time();el.innerHTML=`<h2>🎉 Geschafft – ${v}!</h2><p>${g.outro||""}</p><p><b>Eure Zeit:</b> ${tt} Min. (inkl. ${pen} Strafminuten)</p>${g.summary?`<h2>Ergebnissicherung</h2>${g.summary}`:""}<p><button class="btn acc" onclick="openGame(${gi})">Nochmal spielen</button> <button class="btn sec" onclick="home()">Zur Übersicht</button></p>`;done[gi]=true;nav()};
+  el.querySelector("#fwb").onclick=chk;el.querySelector("#fw").addEventListener("keydown",e=>{if(e.key==="Enter")chk()})}
+ show()}
+$("#hd").textContent=D.head;$("#ht").textContent=D.title;document.title=D.title+" · Lernspiel RFS";home();
+</script>
+</body>
+</html>

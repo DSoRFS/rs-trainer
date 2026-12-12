@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lademeter-Rechner · RFS Spedition</title>
+<style>
+:root{--navy:#16324f;--navy2:#24527e;--acc:#e07a1f;--bg:#f3f5f8;--ink:#1d2733;--mut:#5d6b7a;--ok:#2e7d32;--bad:#c62828;--line:#d9e0e8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--navy);color:#fff;padding:14px 18px}
+header small{opacity:.8;display:block;font-size:.78rem}
+header h1{margin:4px 0 0;font-size:1.35rem}
+nav{display:flex;gap:6px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;overflow-x:auto}
+nav button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:20px;font-size:.95rem;cursor:pointer;white-space:nowrap;color:var(--ink)}
+nav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px;color:var(--navy)}
+.pos{display:grid;grid-template-columns:1.6fr .8fr .9fr .9fr .9fr auto;gap:8px;align-items:end;border-bottom:1px dashed var(--line);padding:8px 0}
+.pos label{font-size:.75rem;color:var(--mut);display:block}
+input,select{width:100%;font-size:1rem;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.custom{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.x{border:0;background:#fde8e8;color:var(--bad);border-radius:6px;padding:9px 12px;cursor:pointer;font-size:1rem}
+.btn{border:0;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:.95rem;cursor:pointer}
+.btn.sec{background:#e8eef5;color:var(--navy)}
+.grid2{display:grid;gap:12px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.pos{grid-template-columns:1fr 1fr}.pos .x{grid-column:span 2}}
+.big{font-size:2.2rem;font-weight:700;color:var(--navy)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi div{background:#f4f7fb;border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:1.3rem;color:var(--navy)}
+.kpi span{font-size:.8rem;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:#eef2f7}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{border-left:4px solid var(--acc);background:#fff7ef;padding:10px 12px;border-radius:6px;margin-top:10px;font-size:.92rem}
+.box.blue{border-color:var(--navy2);background:#eef4fb}
+.way{font-family:ui-monospace,Consolas,monospace;font-size:.9rem;background:#f7f9fb;border-radius:8px;padding:10px;white-space:pre-wrap}
+svg{width:100%;height:auto;display:block}
+.hidden{display:none}
+footer{text-align:center;color:var(--mut);font-size:.78rem;padding:20px}
+.fb{margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <small>Robert-Franck-Schule · Kaufmann/Kauffrau für Spedition und Logistikdienstleistung · LF 4/5 · 1. AJ</small>
+  <h1>Lademeter-Rechner</h1>
+</header>
+<nav>
+  <button data-v="calc" class="on">Rechner</button>
+  <button data-v="train">Übungsmodus</button>
+  <button data-v="info">So wird gerechnet</button>
+</nav>
+<main>
+
+<section id="v-calc">
+  <div class="card">
+    <h2>1. Ladung erfassen</h2>
+    <div id="positions"></div>
+    <p><button class="btn sec" id="add">+ Position hinzufügen</button></p>
+  </div>
+  <div class="card">
+    <h2>2. Fahrzeug und Auftrag</h2>
+    <div class="grid2">
+      <div><label>Fahrzeug (Fuhrpark Robert-Franck-Spedition)</label><select id="veh"></select></div>
+      <div><label>Entfernung in km (für Teilladungspreis)</label><input id="km" type="number" min="0" value="230" inputmode="decimal"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>3. Ergebnis</h2>
+    <div class="kpi" id="kpi"></div>
+    <div id="checks" style="margin-top:12px"></div>
+    <div style="margin-top:14px" id="drawing"></div>
+    <h2 style="margin-top:16px">Lösungsweg</h2>
+    <div class="way" id="way"></div>
+  </div>
+</section>
+
+<section id="v-train" class="hidden">
+  <div class="card">
+    <h2>Übungsaufgabe</h2>
+    <p id="task" style="font-size:1.05rem"></p>
+    <label>Deine Lösung: Lademeter (2 Nachkommastellen)</label>
+    <div style="display:flex;gap:8px;max-width:420px"><input id="ans" inputmode="decimal" placeholder="z. B. 6,40"><button class="btn" id="chk">Prüfen</button></div>
+    <div class="fb" id="tfb"></div>
+    <p><button class="btn sec" id="newtask">Neue Aufgabe</button> <span id="tscore" style="color:var(--mut);margin-left:8px"></span></p>
+  </div>
+</section>
+
+<section id="v-info" class="hidden">
+  <div class="card">
+    <h2>Rechenstandard (Stammdatenblatt Abschnitt 10)</h2>
+    <p><b>Lademeter (LDM)</b> = belegte Länge der Ladefläche in Metern bei voller Fahrzeugbreite. Prüfungsstandard: Ladefläche der Packstücke ÷ 2,40 m Breite.</p>
+    <table>
+      <tr><th>Ladungsträger</th><th>Maße</th><th>LDM je Stellplatz</th><th>Schnellregel</th></tr>
+      <tr><td>EUR-Palette</td><td>1,20 × 0,80 m</td><td>0,96 ÷ 2,4 = 0,40</td><td>Anzahl ÷ 2,5</td></tr>
+      <tr><td>Industriepalette</td><td>1,20 × 1,00 m</td><td>1,20 ÷ 2,4 = 0,50</td><td>Anzahl ÷ 2</td></tr>
+      <tr><td>Halbpalette (Düsseldorfer)</td><td>0,80 × 0,60 m</td><td>0,48 ÷ 2,4 = 0,20</td><td>Anzahl ÷ 5</td></tr>
+      <tr><td>Gitterbox</td><td>1,24 × 0,835 m</td><td>1,0354 ÷ 2,4 ≈ 0,43</td><td>–</td></tr>
+    </table>
+    <div class="box"><b>Stapelbar?</b> Erst die Stellplätze ermitteln: Anzahl ÷ Stapelfaktor, immer <b>aufrunden</b>. Beispiel: 15 EUR-Paletten, 2-fach stapelbar → 8 Stellplätze → 8 ÷ 2,5 = 3,20 LDM.</div>
+    <div class="box blue"><b>Haustarif Robert-Franck-Spedition (Beispielwerte):</b> 1 Lademeter = 1.500 kg (Lademetergewicht); frachtpflichtig ist der höhere Wert aus tatsächlichem Gewicht und Lademeter- bzw. Volumengewicht. Teilladung national: 0,18 € je Lademeter und km, Mindestfracht 180,00 €.</div>
+    <div class="box blue"><b>Zukunft:</b> Transportmanagementsysteme wie das „NeckarTMS“ der RFS berechnen Lademeter und Ladeplan automatisch – Disponenten müssen das Ergebnis aber prüfen können (Ladungssicherung, Achslasten).</div>
+  </div>
+</section>
+</main>
+<footer>Lernwerkzeug für den Unterricht · Robert-Franck-Spedition GmbH &amp; Co. KG ist ein fiktives Modellunternehmen · Es werden keine Daten gespeichert · So</footer>
+
+<script>
+const TYPES={EUR:{n:"EUR-Palette",l:1.2,b:0.8},IND:{n:"Industriepalette",l:1.2,b:1.0},HALB:{n:"Halbpalette",l:0.8,b:0.6},GB:{n:"Gitterbox",l:1.24,b:0.835},CUS:{n:"eigene Maße",l:1.2,b:0.8}};
+const VEH=[
+ {n:"Planenauflieger 13,60 m (33 EP, 24 t)",len:13.6,h:2.7,kg:24000,ep:33},
+ {n:"Megatrailer 13,62 m (34 EP, 25 t)",len:13.62,h:3.0,kg:25000,ep:34},
+ {n:"Lang-Lkw Typ 1 14,90 m (37 EP, 24 t)",len:14.9,h:2.7,kg:24000,ep:37},
+ {n:"Kofferauflieger 13,60 m (33 EP, 24 t)",len:13.6,h:2.65,kg:24000,ep:33},
+ {n:"Kühlauflieger 13,40 m (33 EP, 22 t)",len:13.4,h:2.6,kg:22000,ep:33},
+ {n:"Wechselbrücke C 745 (18 EP, 10 t)",len:7.45,h:2.7,kg:10000,ep:18},
+ {n:"Verteiler 12 t, 7,20 m (18 EP, 5,5 t)",len:7.2,h:2.5,kg:5500,ep:18},
+ {n:"Verteiler 7,5 t, 6,10 m (15 EP, 2,8 t)",len:6.1,h:2.4,kg:2800,ep:15}
+];
+const f2=x=>x.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const f0=x=>x.toLocaleString("de-DE",{maximumFractionDigits:0});
+const num=s=>parseFloat(String(s).replace(/\./g,"").replace(",","."))||0;
+const numDec=s=>parseFloat(String(s).replace(",","."))||0;
+let pos=[{t:"EUR",n:14,s:1,h:1.2,kg:450,l:1.2,b:0.8},{t:"IND",n:6,s:2,h:1.0,kg:300,l:1.2,b:1.0}];
+document.getElementById('veh').innerHTML=VEH.map((v,i)=>`<option value="${i}">${v.n}</option>`).join("");
+
+function renderPos(){
+ document.getElementById('positions').innerHTML=pos.map((p,i)=>`<div class="pos">
+  <div><label>Ladungsträger</label><select data-i="${i}" data-k="t">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${p.t===k?"selected":""}>${v.n}</option>`).join("")}</select></div>
+  <div><label>Anzahl</label><input data-i="${i}" data-k="n" type="number" min="0" value="${p.n}" inputmode="numeric"></div>
+  <div><label>stapelbar</label><select data-i="${i}" data-k="s"><option value="1" ${p.s==1?"selected":""}>nein</option><option value="2" ${p.s==2?"selected":""}>2-fach</option><option value="3" ${p.s==3?"selected":""}>3-fach</option></select></div>
+  <div><label>Höhe je Stück (m)</label><input data-i="${i}" data-k="h" value="${String(p.h).replace(".",",")}" inputmode="decimal"></div>
+  <div><label>Gewicht je Stück (kg)</label><input data-i="${i}" data-k="kg" type="number" min="0" value="${p.kg}" inputmode="numeric"></div>
+  <button class="x" data-del="${i}" title="Position löschen">✕</button>
+  ${p.t==="CUS"?`<div class="custom"><div><label>Länge (m)</label><input data-i="${i}" data-k="l" value="${String(p.l).replace(".",",")}" inputmode="decimal"></div><div><label>Breite (m)</label><input data-i="${i}" data-k="b" value="${String(p.b).replace(".",",")}" inputmode="decimal"></div></div>`:""}
+ </div>`).join("");
+ document.querySelectorAll('#positions [data-k]').forEach(e=>e.addEventListener(e.tagName==="SELECT"?"change":"input",ev=>{
+   const i=+e.dataset.i,k=e.dataset.k;let v=e.value;
+   if(k==="t"){pos[i].t=v;if(v!=="CUS"){pos[i].l=TYPES[v].l;pos[i].b=TYPES[v].b}renderPos();}
+   else if(k==="s"||k==="n"||k==="kg")pos[i][k]=+v||0; else pos[i][k]=numDec(v);
+   calc();}));
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{pos.splice(+b.dataset.del,1);renderPos();calc();});
+ calc();
+}
+document.getElementById('add').onclick=()=>{pos.push({t:"EUR",n:1,s:1,h:1.2,kg:300,l:1.2,b:0.8});renderPos();};
+document.getElementById('veh').onchange=calc;document.getElementById('km').oninput=calc;
+
+function dims(p){return p.t==="CUS"?{l:p.l,b:p.b}:{l:TYPES[p.t].l,b:TYPES[p.t].b}}
+function calc(){
+ const v=VEH[+document.getElementById('veh').value];const km=+document.getElementById('km').value||0;
+ let ldm=0,kg=0,stell=0,way=[],warnH=[];
+ pos.forEach((p,i)=>{if(!p.n)return;const d=dims(p);const sp=Math.ceil(p.n/p.s);const per=d.l*d.b/2.4;const l=sp*per;ldm+=l;kg+=p.n*p.kg;stell+=sp;
+   const name=p.t==="CUS"?`Packstück ${f2(d.l)} × ${f2(d.b)} m`:TYPES[p.t].n;
+   way.push(`Pos. ${i+1}: ${p.n} × ${name}`+(p.s>1?`, ${p.s}-fach stapelbar → ${p.n} ÷ ${p.s} = ${f2(p.n/p.s)} → aufgerundet ${sp} Stellplätze`:` → ${sp} Stellplätze`)+
+     `\n        ${sp} × (${f2(d.l)} × ${f2(d.b)}) ÷ 2,40 = ${f2(l)} LDM`);
+   if(p.h*p.s>v.h+1e-9)warnH.push(`Pos. ${i+1}: Stapelhöhe ${f2(p.h*p.s)} m > Innenhöhe ${f2(v.h)} m`);});
+ const ldmR=Math.round(ldm*100)/100;
+ const ldmKg=ldmR*1500;const fpg=Math.max(kg,ldmKg);
+ const price=Math.max(ldmR*km*0.18,180);
+ way.push(`\nSumme Lademeter: ${f2(ldmR)} LDM`);
+ way.push(`Lademetergewicht: ${f2(ldmR)} × 1.500 kg = ${f0(ldmKg)} kg · tatsächlich ${f0(kg)} kg → frachtpflichtig ${f0(fpg)} kg`);
+ way.push(`Teilladung: ${f2(ldmR)} LDM × ${f0(km)} km × 0,18 € = ${f2(ldmR*km*0.18)} €`+(ldmR*km*0.18<180?` → Mindestfracht 180,00 €`:``));
+ document.getElementById('way').textContent=way.join("\n");
+ const freeL=v.len-ldmR;
+ document.getElementById('kpi').innerHTML=`<div><span>Lademeter</span><b>${f2(ldmR)}</b></div><div><span>Stellplätze</span><b>${stell}</b></div><div><span>Gewicht</span><b>${f0(kg)} kg</b></div><div><span>Restlänge</span><b>${f2(Math.max(freeL,0))} m</b></div><div><span>Teilladungspreis netto</span><b>${f2(price)} €</b></div>`;
+ const c=[];
+ c.push(ldmR<=v.len+1e-9?`<span class="ok">✔ Länge passt</span> (${f2(ldmR)} von ${f2(v.len)} m, Auslastung ${f0(ldmR/v.len*100)} %)`:`<span class="bad">✘ Zu lang:</span> ${f2(ldmR)} LDM > ${f2(v.len)} m Ladelänge`);
+ c.push(kg<=v.kg?`<span class="ok">✔ Nutzlast passt</span> (${f0(kg)} von ${f0(v.kg)} kg)`:`<span class="bad">✘ Überladen:</span> ${f0(kg)} kg > ${f0(v.kg)} kg Nutzlast`);
+ warnH.forEach(w=>c.push(`<span class="bad">✘ ${w}</span>`));
+ document.getElementById('checks').innerHTML=c.join("<br>")+`<div class="box">Achtung Praxis: Ladungssicherung und Achslasten (Lastverteilungsplan) beachten – volle Länge heißt nicht automatisch richtig beladen.</div>`;
+ draw(v);
+}
+function draw(v){
+ const W=900,sc=W/Math.max(v.len,1),H=2.4*sc;let x=0,ldmSum=0;let rects=[];
+ const col={EUR:"#24527e",IND:"#e07a1f",HALB:"#2e7d32",GB:"#7b4aa0",CUS:"#8a6d3b"};
+ pos.forEach((p,pi)=>{if(!p.n)return;const sp=Math.ceil(p.n/p.s);const d=dims(p);const c=col[p.t];
+  let across=0,dl=0,dw=0;
+  if(p.t==="EUR"){across=3;dl=1.2;dw=0.8}else if(p.t==="IND"){across=2;dl=1.0;dw=1.2}else if(p.t==="HALB"){across=4;dl=0.8;dw=0.6}
+  if(across){for(let k=0;k<sp;k++){const r=Math.floor(k/across),cc=k%across;rects.push(`<rect x="${(x+r*dl)*sc+1}" y="${cc*dw*sc+1}" width="${dl*sc-2}" height="${dw*sc-2}" fill="${c}" rx="3"/>`+(p.s>1?`<text x="${(x+r*dl+dl/2)*sc}" y="${(cc*dw+dw/2)*sc+5}" fill="#fff" font-size="14" text-anchor="middle">${p.s}×</text>`:""))}
+    x+=Math.ceil(sp/across)*dl;}
+  else{const l=sp*d.l*d.b/2.4;rects.push(`<rect x="${x*sc+1}" y="1" width="${l*sc-2}" height="${H-2}" fill="${c}" opacity=".8" rx="3"/><text x="${(x+l/2)*sc}" y="${H/2+5}" fill="#fff" font-size="14" text-anchor="middle">Pos. ${pi+1}: ${f2(l)} LDM</text>`);x+=l;}
+ });
+ const over=x>v.len;
+ const totalW=Math.max(x,v.len)*sc;
+ document.getElementById('drawing').innerHTML=`<div style="font-size:.85rem;color:var(--mut)">Draufsicht Ladefläche (vereinfacht, Breite 2,40 m; EUR-Paletten längs, Industriepaletten quer):</div>
+ <svg viewBox="0 0 ${totalW+4} ${H+30}"><rect x="0" y="0" width="${v.len*sc}" height="${H}" fill="#eef2f7" stroke="#16324f" stroke-width="2"/>${rects.join("")}
+ ${over?`<line x1="${v.len*sc}" y1="0" x2="${v.len*sc}" y2="${H}" stroke="#c62828" stroke-width="4"/>`:""}
+ <text x="0" y="${H+22}" font-size="16" fill="#1d2733">0 m</text><text x="${v.len*sc}" y="${H+22}" font-size="16" fill="#1d2733" text-anchor="end">${f2(v.len)} m</text></svg>`;
+}
+renderPos();
+
+// Training
+let cur=null,right=0,tries=0;
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function newTask(){
+ const kind=rnd(0,3);let txt,sol;
+ if(kind===0){const n=rnd(5,30);txt=`Die Weinkellerei Neckarhalde eG lädt ${n} EUR-Paletten (nicht stapelbar). Wie viele Lademeter benötigt die Sendung?`;sol=n/2.5}
+ else if(kind===1){const n=rnd(4,20);txt=`Die Bietigheimer Maschinenbau GmbH versendet ${n} Industriepaletten (nicht stapelbar). Berechnen Sie die Lademeter.`;sol=n/2}
+ else if(kind===2){const n=rnd(7,33),s=2;txt=`Barockstadt Kosmetik übergibt ${n} EUR-Paletten, 2-fach stapelbar. Berechnen Sie die Lademeter.`;sol=Math.ceil(n/s)/2.5}
+ else{const a=rnd(4,16),b=rnd(2,10);txt=`Die Schwabenpower AG lädt ${a} EUR-Paletten und ${b} Industriepaletten (alle nicht stapelbar). Berechnen Sie die Lademeter insgesamt.`;sol=a/2.5+b/2}
+ cur={txt,sol:Math.round(sol*100)/100};document.getElementById('task').textContent=txt;document.getElementById('ans').value="";document.getElementById('tfb').innerHTML="";
+}
+document.getElementById('chk').onclick=()=>{const a=numDec(document.getElementById('ans').value);const fb=document.getElementById('tfb');tries++;
+ if(Math.abs(a-cur.sol)<0.011){right++;fb.innerHTML=`<span class="ok">✔ Richtig: ${f2(cur.sol)} LDM</span>`}else{fb.innerHTML=`<span class="bad">✘ Nicht ganz.</span> Tipp: EUR ÷ 2,5 · Industrie ÷ 2 · bei stapelbaren Paletten erst Stellplätze bilden und aufrunden. <button class="btn sec" onclick="this.parentNode.innerHTML='Lösung: ${f2(cur.sol)} LDM'">Lösung zeigen</button>`}
+ document.getElementById('tscore').textContent=`${right} richtig von ${tries} Versuchen`;};
+document.getElementById('newtask').onclick=newTask;newTask();
+document.getElementById('ans').addEventListener('keydown',e=>{if(e.key==="Enter")document.getElementById('chk').click()});
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ ["calc","train","info"].forEach(v=>document.getElementById('v-'+v).classList.toggle('hidden',v!==b.dataset.v));});
+</script>
+</body>
+</html>

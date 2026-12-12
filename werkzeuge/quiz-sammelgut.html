@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Sammelgut · RFS Spedition</title>
+<style>
+:root{--navy:#16324f;--navy2:#24527e;--acc:#e07a1f;--bg:#f3f5f8;--ink:#1d2733;--mut:#5d6b7a;--ok:#2e7d32;--bad:#c62828;--line:#d9e0e8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--navy);color:#fff;padding:14px 18px}
+header small{opacity:.8;display:block;font-size:.78rem}
+header h1{margin:4px 0 0;font-size:1.35rem}
+main{max-width:820px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+.btn{border:0;background:var(--navy);color:#fff;padding:12px 18px;border-radius:8px;font-size:1rem;cursor:pointer}
+.btn.sec{background:#e8eef5;color:var(--navy)}
+.btn.acc{background:var(--acc)}
+.prog{height:8px;background:#e3e9f0;border-radius:6px;overflow:hidden;margin:6px 0 14px}
+.prog div{height:100%;background:var(--acc);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:.88rem}
+.tag{display:inline-block;background:#e8eef5;color:var(--navy);border-radius:12px;padding:2px 10px;font-size:.78rem;margin-bottom:8px}
+.q{font-size:1.18rem;font-weight:600;margin:4px 0 14px}
+.ctx{background:#f7f9fb;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:.95rem}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:13px;margin-bottom:9px;font-size:1rem;cursor:pointer;color:var(--ink)}
+.opt:hover:not([disabled]){border-color:var(--navy2)}
+.opt.right{border-color:var(--ok);background:#eaf6ea}
+.opt.wrong{border-color:var(--bad);background:#fdecec}
+input{font-size:1.1rem;padding:10px;border:1px solid var(--line);border-radius:8px;width:180px}
+.exp{margin-top:12px;padding:12px;border-radius:8px;font-size:.95rem}
+.exp.ok{background:#eaf6ea;border-left:4px solid var(--ok)}
+.exp.bad{background:#fdecec;border-left:4px solid var(--bad)}
+.ampel{display:flex;gap:10px;align-items:center;margin:12px 0}
+.dot{width:28px;height:28px;border-radius:50%;background:#ddd}
+.big{font-size:2.6rem;font-weight:700;color:var(--navy)}
+ul{padding-left:20px}
+label.rad{display:block;margin:6px 0}
+.box{border-left:4px solid var(--acc);background:#fff7ef;padding:10px 12px;border-radius:6px;margin-top:10px;font-size:.92rem}
+footer{text-align:center;color:var(--mut);font-size:.78rem;padding:20px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <small>Robert-Franck-Schule · Kaufmann/Kauffrau für Spedition und Logistikdienstleistung · LF 4 · 1. AJ</small>
+  <h1>Quiz: Sammelgut im EuroCargo Network</h1>
+</header>
+<main>
+<section id="start" class="card">
+  <p class="q">Du bist Auszubildende/r im Sammelgut der Robert-Franck-Spedition.</p>
+  <p>Heute Abend geht die Sammelladung nach München raus. Michael Bauer (Leitung Stückgut) will wissen, ob du fit bist für Bordero, Frachtberechnung und Haftung.</p>
+  <p><b>Wähle einen Modus:</b></p>
+  <label class="rad"><input type="radio" name="mode" value="10" checked> Kurzrunde – 10 zufällige Fragen</label>
+  <label class="rad"><input type="radio" name="mode" value="all"> Alle Fragen (ca. 20 Min.)</label>
+  <label class="rad"><input type="radio" name="mode" value="calc"> Nur Rechenaufgaben</label>
+  <p><button class="btn acc" id="go">Quiz starten</button></p>
+  <div class="box">Hilfsmittel: Taschenrechner. Haustarif-Auszug steht bei den Rechenaufgaben dabei. Es werden keine Namen oder Daten gespeichert.</div>
+</section>
+
+<section id="quiz" class="card hidden">
+  <div class="meta"><span id="qn"></span><span id="pts"></span></div>
+  <div class="prog"><div id="bar"></div></div>
+  <span class="tag" id="topic"></span>
+  <div id="ctx"></div>
+  <p class="q" id="qt"></p>
+  <div id="ans"></div>
+  <div id="exp"></div>
+  <p style="margin-top:14px"><button class="btn hidden" id="next">Weiter →</button></p>
+</section>
+
+<section id="end" class="card hidden"></section>
+</main>
+<footer>Lernwerkzeug für den Unterricht · Robert-Franck-Spedition GmbH &amp; Co. KG ist ein fiktives Modellunternehmen · Rechtsstand HGB/ADSp 2017, Tarife = Beispielwerte Stammdatenblatt · So</footer>
+
+<script>
+const TARIF=`<b>Haustarif Stückgut (Auszug, € netto)</b><br>bis 200 kg: 78,00 (bis 100 km) · 96,00 (101–300 km) · 112,00 (301–500 km)<br>bis 300 kg: 98,00 · 122,00 · 142,00<br>bis 500 kg: 135,00 · 168,00 · 196,00<br>Frachtpflichtiges Gewicht: höherer Wert aus tatsächlichem Gewicht und Volumengewicht (1 m³ = 200 kg), mindestens 30 kg. Zuschläge: Avis 8,00 € · Hebebühne 25,00 € · Terminzustellung 15,00 €`;
+const Q=[
+{t:"Grundlagen",q:"Was versteht man unter einer Sammelladung?",o:["Mehrere Sendungen verschiedener Versender werden vom Spediteur zusammengefasst und im Hauptlauf gemeinsam befördert.","Ein Versender liefert eine komplette Lkw-Ladung an mehrere Empfänger.","Ein Frachtführer sammelt leere Paletten bei Kunden ein.","Mehrere Spediteure teilen sich die Kosten eines Lagers."],a:0,e:"Sammelladung: Der Versandspediteur bündelt Stückgutsendungen vieler Versender für dieselbe Relation (z. B. Ludwigsburg → München) zu einer Ladung."},
+{t:"Recht",q:"In welcher Vorschrift ist die Sammelladung geregelt?",o:["§ 458 HGB","§ 459 HGB","§ 460 HGB","§ 431 HGB"],a:2,e:"§ 460 HGB regelt die Sammelladung. § 458 = Selbsteintritt, § 459 = Fixkostenspedition, § 431 = Haftungshöchstbetrag im Frachtrecht."},
+{t:"Recht",q:"Welche Rechtsstellung hat der Spediteur hinsichtlich der Beförderung in Sammelladung?",o:["Er bleibt reiner Vermittler und haftet nur für die Auswahl des Frachtführers.","Er hat die Rechte und Pflichten eines Frachtführers.","Er ist Lagerhalter nach § 467 HGB.","Er haftet unbegrenzt für jeden Schaden."],a:1,e:"Nach § 460 Abs. 2 HGB hat der Spediteur hinsichtlich der Beförderung in Sammelladung die Rechte und Pflichten eines Frachtführers – also Haftung nach Frachtrecht."},
+{t:"Recht",q:"Welche Vergütung darf der Spediteur für die Beförderung in Sammelladung höchstens verlangen?",o:["Die tatsächlichen Kosten des Hauptlaufs plus 50 %.","Eine angemessene Vergütung, höchstens die für die Beförderung des einzelnen Gutes gewöhnliche Fracht.","Immer den Satz des Verbundpartners.","Eine frei vereinbarte Provision von 10 % des Warenwerts."],a:1,e:"§ 460 Abs. 2 HGB: angemessene Vergütung, höchstens die gewöhnliche Fracht für die Einzelbeförderung. Der Spediteur verdient an der Differenz zwischen Einzelfrachten und Kosten der Sammelladung."},
+{t:"Ablauf",q:"In welcher Reihenfolge läuft eine Sammelgutsendung ab?",o:["Hauptlauf → Vorlauf → Umschlag → Nachlauf","Vorlauf → Umschlag beim Versandspediteur → Hauptlauf → Umschlag beim Empfangsspediteur → Nachlauf","Nachlauf → Hauptlauf → Vorlauf","Vorlauf → Nachlauf → Hauptlauf → Umschlag"],a:1,e:"Vorlauf = Abholung beim Versender, Hauptlauf = gebündelte Fernstrecke, Nachlauf = Zustellung beim Empfänger. Dazwischen wird umgeschlagen (gebrochener Verkehr)."},
+{t:"Ablauf",q:"Was ist ein Bordero?",o:["Eine Rechnung des Frachtführers an den Spediteur.","Die Ladeliste der Sammelladung mit allen Sendungsdaten (Versender, Empfänger, Zeichen, Anzahl, Gewicht, Frankatur, Nachnahme) für den Empfangsspediteur.","Ein Frachtbrief nach CMR.","Ein Lagerschein für Paletten."],a:1,e:"Das Bordero begleitet die Sammelladung. Der Empfangsspediteur gleicht beim Entladen jede Sendung damit ab."},
+{t:"Beteiligte",q:"Die Strohgäu Express Spedition GmbH hat keine eigene Relation nach München und gibt ihre Sendungen in die Sammelladung der Robert-Franck-Spedition. Wie nennt man Strohgäu Express in dieser Rolle?",o:["Empfangsspediteur","Beilader","Unterfrachtführer","Zwischenspediteur"],a:1,e:"Ein Beilader gibt eigene Sendungen in die Sammelladung eines anderen Spediteurs. Gegenüber der RFS hat Strohgäu Express die Stellung eines Versenders."},
+{t:"Beteiligte",q:"Welche Aufgabe hat der Empfangsspediteur (z. B. Isar Spedition GmbH in München)?",o:["Er holt die Sendungen beim Versender in Ludwigsburg ab.","Er übernimmt die Sammelladung, schlägt sie um und stellt die Einzelsendungen den Empfängern zu.","Er erstellt die Rechnung an den Versender.","Er fährt ausschließlich den Hauptlauf."],a:1,e:"Der Empfangsspediteur entlädt, gleicht mit dem Bordero ab, avisiert und stellt im Nachlauf zu."},
+{t:"Organisation",q:"Welchen Vorteil bietet ein Hub-and-Spoke-System (z. B. Zentralhub Bad Hersfeld des EuroCargo Network)?",o:["Jede Sendung wird nur einmal umgeschlagen.","Auch kleine Sendungsmengen können täglich in sehr viele Relationen versendet werden.","Die Transportwege sind immer am kürzesten.","Es ist kein Bordero nötig."],a:1,e:"Alle Partner fahren nachts zum Hub und tauschen dort. So lohnen sich auch schwach ausgelastete Relationen. Nachteil: zusätzlicher Umschlag und Umweg."},
+{t:"Ablauf",q:"Aylin Demir (Sammelgut Eingang) entlädt am Morgen die Sammelladung aus Hamburg. Was muss sie zuerst tun?",o:["Sofort alle Sendungen zustellen.","Jede Sendung mit dem Bordero abgleichen und Fehlmengen, Mehrmengen und Schäden dokumentieren.","Die Rechnung an den Versender schreiben.","Die Paletten ins Lager einlagern."],a:1,e:"Der Abgleich mit dem Bordero ist die Schnittstellenkontrolle. Unregelmäßigkeiten werden protokolliert und dem Versandspediteur gemeldet."},
+{t:"Frankatur",q:"Eine Sendung ist mit der Frankatur „unfrei“ versendet. Wer zahlt die Fracht?",o:["Der Versender","Der Empfänger","Der Versandspediteur","Der Frachtführer im Hauptlauf"],a:1,e:"„Unfrei“: Die Fracht wird beim Empfänger erhoben. Bei „frei Haus“ zahlt der Versender alle Kosten bis zum Empfänger."},
+{t:"Digitalisierung",q:"Warum werden Packstücke an jedem Umschlagpunkt gescannt?",o:["Damit der Fahrer weniger Pausen machen muss.","Für Sendungsverfolgung, Statusmeldungen an den Kunden und lückenlose Schnittstellenkontrolle.","Weil das HGB es für jede Sendung vorschreibt.","Um die Maut zu berechnen."],a:1,e:"Scans erzeugen Statusmeldungen (Tracking) im TMS und zeigen genau, an welcher Schnittstelle ein Packstück zuletzt war."},
+{t:"Haftung",q:"Bei Ablieferung war ein Schaden äußerlich nicht erkennbar. Innerhalb welcher Frist muss der Empfänger ihn anzeigen?",o:["sofort bei Ablieferung","innerhalb von 7 Tagen nach Ablieferung","innerhalb von 21 Tagen","innerhalb eines Jahres"],a:1,e:"§ 438 Abs. 2 HGB: äußerlich nicht erkennbare Schäden innerhalb von 7 Tagen. Erkennbare Schäden: spätestens bei Ablieferung. Lieferfristüberschreitung: 21 Tage."},
+{t:"Rechnen",calc:1,ctx:TARIF,q:"Holzmanufaktur Strohgäu versendet 3 Kartons, je 0,80 × 0,60 × 0,50 m, zusammen 45 kg. Ermitteln Sie das frachtpflichtige Gewicht in kg.",n:144,u:"kg",e:"Volumen: 0,80 × 0,60 × 0,50 = 0,24 m³ je Karton × 3 = 0,72 m³ → 0,72 × 200 = 144 kg. 144 kg > 45 kg → frachtpflichtig 144 kg."},
+{t:"Rechnen",calc:1,ctx:TARIF,q:"Eine Sendung der Holzmanufaktur Strohgäu (frachtpflichtiges Gewicht 144 kg) geht über 230 km. Wie hoch ist die Fracht in € laut Haustarif?",n:96,u:"€",e:"144 kg → Stufe „bis 200 kg“, Entfernung 101–300 km → 96,00 €."},
+{t:"Rechnen",calc:1,ctx:TARIF,q:"Barockstadt Kosmetik versendet 420 kg mit 1,20 m³ über 380 km. Der Empfänger möchte ein Avis und Zustellung per Hebebühne. Berechnen Sie den Rechnungsbetrag netto in €.",n:229,u:"€",e:"Volumengewicht 1,20 × 200 = 240 kg < 420 kg → frachtpflichtig 420 kg → „bis 500 kg“, 301–500 km = 196,00 € + Avis 8,00 € + Hebebühne 25,00 € = 229,00 €."},
+{t:"Rechnen",calc:1,ctx:TARIF,q:"Eine Ersatzteilsendung wiegt 12 kg und hat 0,03 m³. Wie hoch ist das frachtpflichtige Gewicht in kg?",n:30,u:"kg",e:"Volumengewicht 0,03 × 200 = 6 kg, tatsächlich 12 kg – aber das Mindestgewicht beträgt 30 kg → frachtpflichtig 30 kg."},
+{t:"Rechnen",calc:1,ctx:"1 SZR = 1,20 € · Haftung nach § 431 HGB bzw. ADSp 2017: 8,33 SZR je kg Rohgewicht",q:"Eine Sammelgutsendung über 120 kg (Warenwert 4.500 €) wird im Hauptlauf vollständig zerstört. Berechnen Sie die Höchsthaftung des Spediteurs in €.",n:1199.52,u:"€",e:"120 kg × 8,33 SZR = 999,60 SZR × 1,20 € = 1.199,52 €. Der Warenwert (4.500 €) ist höher → Ersatz begrenzt auf 1.199,52 €."},
+{t:"Rechnen",calc:1,ctx:"Kostensatz Umschlag: 6,50 € je angefangene 100 kg",q:"Die Sammelladung nach München wiegt 870 kg. Berechnen Sie die Umschlagkosten in €.",n:58.5,u:"€",e:"870 kg → 9 angefangene 100 kg × 6,50 € = 58,50 €."},
+{t:"Rechnen",calc:1,ctx:"Erlöse (Kundenfrachten): 412,00 € + 168,00 € + 96,00 €<br>Kosten: Vorlauf 44,00 € · Umschlag 58,50 € · Hauptlauf 4 Palettenstellplätze × 15,00 € · Nachlauf (Empfangsspediteur) 160,00 €",q:"Berechnen Sie das Ergebnis (Rohergebnis) dieser Sammelladung in €.",n:353.5,u:"€",e:"Erlöse 676,00 € − Kosten (44,00 + 58,50 + 60,00 + 160,00 = 322,50 €) = 353,50 €."},
+{t:"Wirtschaftlichkeit",q:"Warum ist die Sammelladung für den Versender meist günstiger als ein Einzeltransport?",o:["Weil keine Umsatzsteuer anfällt.","Weil sich die Kosten des Hauptlaufs auf viele Sendungen verteilen.","Weil der Spediteur nicht haftet.","Weil keine Papiere nötig sind."],a:1,e:"Der Lkw im Hauptlauf ist voll ausgelastet; jede Sendung trägt nur einen kleinen Teil der Kosten."}
+];
+let set=[],i=0,score=0,answered=false,wrongList=[];
+const fmt=x=>x.toLocaleString("de-DE",{minimumFractionDigits:x%1?2:0,maximumFractionDigits:2});
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+document.getElementById('go').onclick=()=>{const m=document.querySelector('input[name=mode]:checked').value;
+ let pool=Q.map((q,k)=>k);if(m==="calc")pool=pool.filter(k=>Q[k].calc);
+ set=m==="10"?shuffle(pool).slice(0,10):(m==="all"?pool:shuffle(pool));i=0;score=0;wrongList=[];
+ document.getElementById('start').classList.add('hidden');document.getElementById('end').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');show();};
+function show(){answered=false;const q=Q[set[i]];
+ document.getElementById('qn').textContent=`Frage ${i+1} von ${set.length}`;document.getElementById('pts').textContent=`${score} Punkte`;
+ document.getElementById('bar').style.width=(i/set.length*100)+"%";document.getElementById('topic').textContent=q.t;
+ document.getElementById('ctx').innerHTML=q.ctx?`<div class="ctx">${q.ctx}</div>`:"";
+ document.getElementById('qt').textContent=q.q;document.getElementById('exp').innerHTML="";document.getElementById('next').classList.add('hidden');
+ const A=document.getElementById('ans');
+ if(q.o){const order=shuffle(q.o.map((t,k)=>k));A.innerHTML=order.map(k=>`<button class="opt" data-k="${k}">${q.o[k]}</button>`).join("");
+   A.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));}
+ else{A.innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="num" inputmode="decimal" placeholder="Ergebnis"> <span>${q.u}</span> <button class="btn" id="ok">Prüfen</button></div>`;
+   document.getElementById('ok').onclick=()=>answer(null);document.getElementById('num').addEventListener('keydown',e=>{if(e.key==="Enter")answer(null)});document.getElementById('num').focus();}
+}
+function answer(k){if(answered)return;const q=Q[set[i]];let ok;
+ if(q.o){ok=k===q.a;document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const bk=+b.dataset.k;if(bk===q.a)b.classList.add('right');else if(bk===k)b.classList.add('wrong')});}
+ else{const raw=document.getElementById('num').value.trim();if(!raw)return;const v=parseFloat(raw.replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."));ok=Math.abs(v-q.n)<0.011;document.getElementById('num').disabled=true;document.getElementById('ok').disabled=true;}
+ answered=true;if(ok)score++;else wrongList.push(q.t+": "+q.q);
+ document.getElementById('exp').innerHTML=`<div class="exp ${ok?"ok":"bad"}"><b>${ok?"✔ Richtig!":"✘ Leider falsch."}</b>${q.n!==undefined?` Lösung: ${fmt(q.n)} ${q.u}.`:""}<br>${q.e}</div>`;
+ document.getElementById('pts').textContent=`${score} Punkte`;
+ const nb=document.getElementById('next');nb.classList.remove('hidden');nb.textContent=i<set.length-1?"Weiter →":"Auswertung →";nb.focus();}
+document.getElementById('next').onclick=()=>{i++;if(i<set.length)show();else end();};
+function end(){document.getElementById('quiz').classList.add('hidden');const e=document.getElementById('end');e.classList.remove('hidden');
+ const p=score/set.length;const col=p>=0.8?"#2e7d32":p>=0.5?"#f2b705":"#c62828";
+ const txt=p>=0.8?"Grün – sicher! Du kannst heute Abend die Sammelladung mit vorbereiten.":p>=0.5?"Gelb – auf gutem Weg. Wiederhole die Themen unten und starte eine neue Runde.":"Rot – nochmal üben. Lies im Unterrichtsmaterial „Sammelgut“ nach und versuche es erneut.";
+ e.innerHTML=`<p class="q">Auswertung</p><div class="big">${score} / ${set.length}</div>
+ <div class="ampel"><div class="dot" style="background:${p<0.5?col:"#ddd"}"></div><div class="dot" style="background:${p>=0.5&&p<0.8?col:"#ddd"}"></div><div class="dot" style="background:${p>=0.8?col:"#ddd"}"></div><span>${txt}</span></div>
+ ${wrongList.length?`<p><b>Diese Fragen solltest du wiederholen:</b></p><ul>${wrongList.map(w=>`<li>${w}</li>`).join("")}</ul>`:"<p>Alles richtig – stark!</p>"}
+ <p><button class="btn acc" onclick="document.getElementById('end').classList.add('hidden');document.getElementById('start').classList.remove('hidden');window.scrollTo(0,0)">Neue Runde</button></p>`;}
+</script>
+</body>
+</html>
