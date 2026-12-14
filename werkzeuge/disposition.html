@@ -158,7 +158,7 @@ ul.tight{margin:4px 0;padding-left:20px}
     <div id="lBrief" class="box blue"></div>
   </div>
   <div class="card">
-    <h2>Laderaum Planenauflieger (13,60 × 2,48 m · Nutzlast 24 t) – Ansicht von oben</h2>
+    <h2>Laderaum Planenauflieger (13,60 m lang · Rechenbreite 2,40 m · Nutzlast 24 t) – Ansicht von oben</h2>
     <div class="grid2">
       <div>
         <div id="lShips"></div>
@@ -220,8 +220,9 @@ ul.tight{margin:4px 0;padding-left:20px}
   <div class="card">
     <h2>Laderaum: Rechenstandard und Ladungssicherung</h2>
     <ul class="tight">
-      <li>Planenauflieger 13,60 × 2,48 × 2,70 m · 33 EUR-Paletten · Nutzlast ca. 24 t (Stammdatenblatt Abschnitt 6)</li>
-      <li>Lademeter: EUR-Paletten (1,20 × 0,80 m) Anzahl ÷ 2,5 · Industriepaletten (1,20 × 1,00 m) Anzahl ÷ 2 · stapelbare Paletten vorher halbieren (aufrunden)</li>
+      <li>Planenauflieger 13,60 × 2,48 × 2,70 m · 33 EUR-Paletten · Nutzlast ca. 24 t (Stammdatenblatt Abschnitt 6). Für Lademeter und Ladeplan gilt die <b>Rechenbreite 2,40 m</b> (Projektanweisung Abschnitt 1a) – die Innenbreite 2,48 m ist dafür nicht maßgeblich.</li>
+      <li>Lademeter: EUR-Paletten (1,20 × 0,80 m) Anzahl ÷ 2,5 · Industriepaletten (1,20 × 1,00 m) Anzahl ÷ 2 · stapelbare Paletten vorher halbieren (aufrunden). Die Flächenformel gilt <b>nur</b> für diese beiden.</li>
+      <li>Alle anderen Güter (Gitterboxen, Kisten, Einwegpaletten, Maschinen): <b>Ladeplan</b> zeichnen und belegte Ladelänge ablesen. Restbreite, die nicht genutzt werden kann, zählt voll (Kiste 2,20 × 1,00 m quer = 1,00 LDM, nicht 0,92). Wird die Restbreite mit anderer Ladung belegt, teilen sich die Güter die Ladelänge (Einwegpalette 1,60 × 1,00 m quer + EUR-Palette längs = 1,20 LDM).</li>
       <li>1 Lademeter = 1.500 kg; frachtpflichtig ist der höhere Wert aus tatsächlichem Gewicht und Lademetergewicht</li>
       <li>Entladereihenfolge: Was zuerst entladen wird, steht hinten an der Hecktür (Last-in-first-out)</li>
       <li>Formschlüssig laden: Paletten lückenlos an die Stirnwand und aneinander; Lücken mit Füllmitteln oder Sperrbalken schließen; zusätzlich niederzurren (§ 22 StVO, VDI 2700)</li>
@@ -482,8 +483,11 @@ $('#tSample').onclick=()=>{
 /* =====================================================================
    LADERAUM
    ===================================================================== */
-const TL=1360,TW=248,PAY=24000;
-const PT={EP:{l:120,w:80,name:'EUR-Palette'},IP:{l:120,w:100,name:'Industriepalette'}};
+const TL=1360,TW=240,PAY=24000;
+const PT={EP:{l:120,w:80,name:'EUR-Palette'},IP:{l:120,w:100,name:'Industriepalette'},GB:{l:124,w:83.5,name:'Gitterbox'},KI:{l:120,w:80,name:'Sondermaß'}};
+const TLAB={EP:'EP',IP:'IP',GB:'GB',KI:'Kiste'};
+function sdim(s){return s.type==='KI'?{l:s.l,w:s.w}:PT[s.type]}
+function isStd(s){return s.type==='EP'||s.type==='IP'}
 const SCOL=['#24527e','#e07a1f','#2e7d32','#8e24aa','#c62828','#00838f'];
 function limitAt(x){ // x in m vom Stirnwand; vereinfachter Lastverteilungsplan
   if(x<0)return 0; if(x<3.5)return 12000+12000*x/3.5; if(x<=8.5)return 24000; if(x<=13.6)return 24000-10000*(x-8.5)/5.1; return 0}
@@ -512,16 +516,36 @@ const LMs=[
      {q:'Wie verändert sich der Ladungsschwerpunkt, nachdem in Würzburg der Wein entladen wurde?',o:['Er wandert nach hinten','Er wandert nach vorn zur Stirnwand','Er bleibt gleich','Er wandert zur Seite'],a:1,e:'Die hintere, schwere Partie fällt weg – der Schwerpunkt der Restladung liegt weiter vorn.'},
      {q:'Warum sinkt die erlaubte Nutzlast, wenn der Schwerpunkt sehr weit vorn liegt?',o:['Weil die Hecktüren nicht schließen','Weil Sattelkupplung bzw. Antriebsachse der Zugmaschine überlastet würden','Weil der Lkw dann schneller fährt','Weil die Maut steigt'],a:1,e:'Vorn liegt die Last auf der Sattelkupplung bzw. der Zugmaschine; deren zulässige Last ist begrenzt.'},
      {q:'Welches Ladungssicherungsprinzip nutzt du, wenn die Paletten lückenlos an der Stirnwand stehen?',o:['kraftschlüssig','formschlüssig','reibschlüssig','diagonal'],a:1,e:'Formschluss: Die Ladung stützt sich direkt an der Stirnwand bzw. aneinander ab.'}]},
+ {id:'B4',lvl:'P',title:'Sondermaße: Maschinenkisten nach München',
+  brief:'Die <b>Bietigheimer Maschinenbau GmbH</b> schickt Ersatzteile an die <b>Isar Antriebstechnik GmbH, München</b> (ein Entladestopp): <b>3 Kisten 2,20 × 1,00 m</b> à 900 kg, <b>4 Gitterboxen</b> (1,24 × 0,835 m) à 350 kg, <b>2 Einwegpaletten 1,60 × 1,00 m</b> à 400 kg und <b>2 EUR-Paletten</b> à 300 kg (nichts stapelbar). Für Kisten, Gitterboxen und Einwegpaletten gilt <b>keine Flächenformel</b>: Erstelle einen Ladeplan und lies die belegte Ladelänge ab. Tipp: Kisten quer stellen, Gitterboxen längs (2 nebeneinander), neben jede Einwegpalette eine EUR-Palette längs.',
+  ships:[{name:'Maschinenkisten',to:'Isar Antriebstechnik, München',stop:1,type:'KI',l:220,w:100,n:3,kg:900,stack:false},
+         {name:'Gitterboxen',to:'Isar Antriebstechnik, München',stop:1,type:'GB',n:4,kg:350,stack:false},
+         {name:'Einwegpaletten',to:'Isar Antriebstechnik, München',stop:1,type:'KI',lab:'Einweg',l:160,w:100,n:2,kg:400,stack:false},
+         {name:'EUR-Paletten',to:'Isar Antriebstechnik, München',stop:1,type:'EP',n:2,kg:300,stack:false}],
+  layout:[[0,0,0,100,220],[0,100,0,100,220],[0,200,0,100,220],
+          [1,300,0,124,83.5],[1,300,83.5,124,83.5],[1,424,0,124,83.5],[1,424,83.5,124,83.5],
+          [2,548,0,100,160],[2,648,0,100,160],[3,548,160,120,80],[3,668,160,120,80]],
+  q:[{q:'Wie viele Lademeter belegen die 3 Maschinenkisten (quer gestellt)?',num:3,tol:.01,unit:'LDM',e:'Jede Kiste steht quer (2,20 m breit) und belegt 1,00 m Ladelänge. Die Restbreite von 0,20 m ist nicht nutzbar und zählt voll → 3 × 1,00 = 3,00 LDM (nicht 3 × 2,20 × 1,00 ÷ 2,40 = 2,75).'},
+     {q:'Wie viele Lademeter belegen die 4 Gitterboxen?',num:2.48,tol:.01,unit:'LDM',e:'Längs: 2 Gitterboxen nebeneinander (2 × 0,835 = 1,67 m breit), Reihenlänge 1,24 m; Restbreite 0,73 m bleibt frei → 2 Reihen × 1,24 m = 2,48 LDM.'},
+     {q:'Wie viele Lademeter belegen die 2 Einwegpaletten zusammen mit den 2 EUR-Paletten?',num:2.4,tol:.01,unit:'LDM',e:'Einwegpalette quer (1,60 m) + EUR-Palette längs (0,80 m) = 2,40 m Breite; sie teilen sich die Ladelänge von 1,20 m → 2 × 1,20 = 2,40 LDM.'},
+     {q:'Wie viele Lademeter belegt die gesamte Sendung?',num:7.88,tol:.01,unit:'LDM',e:'3,00 + 2,48 + 2,40 = 7,88 LDM.'},
+     {q:'Wie hoch ist das frachtpflichtige Gewicht (1 LDM = 1.500 kg)?',num:11820,tol:.5,unit:'kg',e:'Tatsächlich 3 × 900 + 4 × 350 + 2 × 400 + 2 × 300 = 5.500 kg; Lademetergewicht 7,88 × 1.500 = 11.820 kg → frachtpflichtig 11.820 kg.'},
+     {q:'Warum darfst du die Kiste nicht mit 2,20 × 1,00 ÷ 2,40 = 0,92 LDM abrechnen?',o:['Weil Kisten immer doppelt zählen','Weil die 20 cm daneben für keine andere Ladung nutzbar sind – die volle Breite ist belegt','Weil Kisten höher als Paletten sind','Weil die Innenbreite 2,48 m beträgt'],a:1,e:'Die Flächenformel gilt nur für EUR- und Industriepaletten. Bei Sondermaßen zählt, was im Ladeplan tatsächlich belegt ist: nicht nutzbare Restbreite zählt voll.'}]},
  {id:'LF',lvl:'S',title:'Freies Beladen',free:true,
-  brief:'Lege eigene Sendungen an und probiere aus (z. B. 33 EP, Mischladungen, Stapeln).',ships:[],q:[]}
+  brief:'Lege eigene Sendungen an und probiere aus (z. B. 33 EP, Mischladungen, Stapeln, Gitterboxen oder Kisten mit eigenen Maßen – bei Sondermaßen zählt der Ladeplan).',ships:[],q:[]}
 ];
 let lm=LMs[0],items=[],curShip=0,selItem=null,lChecked=false,uid=1;
 
 function shipCount(i){return items.filter(it=>it.ship===i).reduce((a,it)=>a+it.stack,0)}
-function ldmStd(s){const pos=s.stack?Math.ceil(s.n/2):s.n;return s.type==='EP'?pos/2.5:pos/2}
+function ldmStd(s){const pos=s.stack?Math.ceil(s.n/2):s.n;if(isStd(s))return s.type==='EP'?pos/2.5:pos/2;const d=dims(s,'auto');const k=Math.max(1,Math.floor((TW+0.01)/d.w));return Math.ceil(pos/k)*d.l/100}
 function overl(a,b){return a.x<b.x+b.l&&b.x<a.x+a.l&&a.y<b.y+b.w&&b.y<a.y+a.w}
 function free(r,ignore){if(r.x<0||r.y<0||r.x+r.l>TL+0.01||r.y+r.w>TW+0.01)return false;return !items.some(it=>it!==ignore&&overl(r,it))}
-function dims(type,ori){const p=PT[type];if(ori==='auto')ori=type==='EP'?'laengs':'quer';return ori==='laengs'?{l:p.l,w:p.w}:{l:p.w,w:p.l}}
+function dims(s,ori){if(typeof s==='string')s={type:s};const p=sdim(s);const L=Math.max(p.l,p.w),B=Math.min(p.l,p.w);
+  const lg={l:L,w:B},qu={l:B,w:L};
+  if(ori==='auto'){if(s.type==='EP')return lg;if(s.type==='IP')return qu;
+    if(L>TW+0.01)return lg;const eff=o=>o.l/Math.max(1,Math.floor((TW+0.01)/o.w));return eff(qu)<=eff(lg)+1e-9?qu:lg}
+  if(ori==='quer'&&L>TW+0.01)return lg;
+  return ori==='laengs'?lg:qu}
 function compact(r,ignore){ // nach vorn, dann nach links, wiederholt
   for(let k=0;k<3;k++){while(r.x>0&&free({...r,x:r.x-1},ignore))r.x-=1;while(r.y>0&&free({...r,y:r.y-1},ignore))r.y-=1}
   return r}
@@ -534,9 +558,9 @@ function renderLMis(){
   $('#lMis').innerHTML=LMs.map((m,i)=>`<button data-i="${i}" class="${m===lm?'on':''}"><span class="lvl l${m.lvl}">${m.lvl}</span><b style="display:inline">${m.free?'':m.id+' · '}${esc(m.title)}</b></button>`).join('');
   $('#lMis').querySelectorAll('button').forEach(b=>b.onclick=()=>{lm=LMs[+b.dataset.i];items=[];curShip=0;selItem=null;lChecked=false;$('#lSample').disabled=true;$('#lRes').innerHTML='';renderLMis();renderLAll()});
   let h=lm.brief;
-  if(lm.free){h+=`<div style="margin-top:8px">Name <input id="sfN" value="Sendung ${lm.ships.length+1}" style="width:130px"> Palette <select id="sfT"><option>EP</option><option>IP</option></select> Anzahl <input id="sfC" type="number" value="10"> kg/Pal. <input id="sfK" type="number" value="500"> Stopp-Nr. <input id="sfS" type="number" value="1" style="width:60px"> <label><input type="checkbox" id="sfSt"> stapelbar</label> <button class="btn" id="sfAdd">+ Sendung</button> ${lm.ships.length?'<button class="btn sec" id="sfDel">letzte Sendung löschen</button>':''}</div>`}
+  if(lm.free){h+=`<div style="margin-top:8px">Name <input id="sfN" value="Sendung ${lm.ships.length+1}" style="width:130px"> Ladungsträger <select id="sfT"><option value="EP">EP</option><option value="IP">IP</option><option value="GB">Gitterbox</option><option value="KI">Kiste/Sondermaß</option></select> <span id="sfDim">L <input id="sfL" value="2,20" style="width:60px"> × B <input id="sfB" value="1,00" style="width:60px"> m</span> Anzahl <input id="sfC" type="number" value="10"> kg/Pal. <input id="sfK" type="number" value="500"> Stopp-Nr. <input id="sfS" type="number" value="1" style="width:60px"> <label><input type="checkbox" id="sfSt"> stapelbar</label> <button class="btn" id="sfAdd">+ Sendung</button> ${lm.ships.length?'<button class="btn sec" id="sfDel">letzte Sendung löschen</button>':''}</div>`}
   $('#lBrief').innerHTML=h;
-  if(lm.free){$('#sfAdd').onclick=()=>{const n=+$('#sfC').value;if(!(n>0))return;lm.ships.push({name:$('#sfN').value,to:'Stopp '+$('#sfS').value,stop:Math.max(1,+$('#sfS').value||1),type:$('#sfT').value,n,kg:+$('#sfK').value||0,stack:$('#sfSt').checked});renderLMis();renderLAll()};
+  if(lm.free){$('#sfAdd').onclick=()=>{const n=+$('#sfC').value;if(!(n>0))return;lm.ships.push({name:$('#sfN').value,to:'Stopp '+$('#sfS').value,stop:Math.max(1,+$('#sfS').value||1),type:$('#sfT').value,n,kg:+$('#sfK').value||0,stack:$('#sfSt').checked,l:Math.round(parseFloat(($('#sfL').value||'0').replace(',','.'))*100)||100,w:Math.round(parseFloat(($('#sfB').value||'0').replace(',','.'))*100)||100});renderLMis();renderLAll()};
     if($('#sfDel'))$('#sfDel').onclick=()=>{const i=lm.ships.length-1;items=items.filter(it=>it.ship!==i);lm.ships.pop();curShip=0;renderLMis();renderLAll()}}
 }
 
@@ -559,7 +583,7 @@ function lMetrics(){
 function stageOf(arr,label){let kg=0,mom=0;arr.forEach(it=>{const w=lm.ships[it.ship].kg*it.stack;kg+=w;mom+=w*(it.x+it.l/2)/100});const cog=kg?mom/kg:0;return {label,kg,cog,lim:kg?limitAt(cog):PAY,ok:!kg||(kg<=limitAt(cog)&&kg<=PAY)}}
 
 function renderShips(){
-  $('#lShips').innerHTML=lm.ships.length?lm.ships.map((s,i)=>{const c=shipCount(i);return `<div class="ship ${i===curShip?'on':''}" data-i="${i}"><span class="sw" style="background:${SCOL[i%6]}"></span><div><b>${esc(s.name)}</b> → ${esc(s.to)}<small>Stopp ${s.stop} · ${s.n} × ${s.type} à ${de(s.kg,0)} kg${s.stack?' · stapelbar (2 Lagen)':''} · geladen <b class="${c===s.n?'ok':''}">${c}/${s.n}</b></small></div></div>`}).join(''):'<p class="small">Noch keine Sendungen angelegt.</p>';
+  $('#lShips').innerHTML=lm.ships.length?lm.ships.map((s,i)=>{const c=shipCount(i);return `<div class="ship ${i===curShip?'on':''}" data-i="${i}"><span class="sw" style="background:${SCOL[i%6]}"></span><div><b>${esc(s.name)}</b> → ${esc(s.to)}<small>Stopp ${s.stop} · ${s.n} × ${s.type==='KI'?'Kiste '+de(s.l/100)+' × '+de(s.w/100)+' m':s.type==='GB'?'Gitterbox':s.type} à ${de(s.kg,0)} kg${s.stack?' · stapelbar (2 Lagen)':''} · geladen <b class="${c===s.n?'ok':''}">${c}/${s.n}</b></small></div></div>`}).join(''):'<p class="small">Noch keine Sendungen angelegt.</p>';
   $('#lShips').querySelectorAll('.ship').forEach(d=>d.onclick=()=>{curShip=+d.dataset.i;renderShips()});
 }
 
@@ -576,16 +600,16 @@ function renderLAll(){
   if(M.used>0)g+=`<line x1="${M.used*100}" y1="-30" x2="${M.used*100}" y2="${TW+4}" stroke="#c62828" stroke-dasharray="6 4"/><text x="${M.used*100}" y="-32" fill="#c62828" text-anchor="middle">belegt ${de(M.used)} m</text>`;
   items.forEach(it=>{const s=lm.ships[it.ship];const bl=M.blocked.has(it.id),gp=M.gaps.includes(it);
     g+=`<g class="it" data-id="${it.id}" style="cursor:grab"><rect x="${it.x+1}" y="${it.y+1}" width="${it.l-2}" height="${it.w-2}" rx="3" fill="${SCOL[it.ship%6]}" fill-opacity="${it.stack>1?1:.82}" stroke="${it===selItem?'#000':bl?'#c62828':'#fff'}" stroke-width="${it===selItem||bl?4:2}" ${gp?'stroke-dasharray="8 5"':''}/>
-    <text x="${it.x+it.l/2}" y="${it.y+it.w/2-2}" fill="#fff" text-anchor="middle" font-size="14" font-weight="700" pointer-events="none">${s.type}${it.stack>1?' ×2':''}</text>
+    <text x="${it.x+it.l/2}" y="${it.y+it.w/2-2}" fill="#fff" text-anchor="middle" font-size="14" font-weight="700" pointer-events="none">${s.lab||TLAB[s.type]||s.type}${it.stack>1?' ×2':''}</text>
     <text x="${it.x+it.l/2}" y="${it.y+it.w/2+15}" fill="#fff" text-anchor="middle" font-size="12" pointer-events="none">S${s.stop} · ${de(s.kg*it.stack/1000,2)} t</text></g>`});
   if(M.kg)g+=`<line x1="${M.cog*100}" y1="${TW+38}" x2="${M.cog*100}" y2="${TW+48}" stroke="#1d2733" stroke-width="3"/><text x="${M.cog*100}" y="${TW+64}" text-anchor="middle" font-weight="700">▲ Schwerpunkt ${de(M.cog)} m</text>`;
   g+='</svg>';
   $('#lSvgWrap').innerHTML=g;
   bindSvg();
   const lim=M.kg?limitAt(M.cog):PAY;
-  const totLdm=lm.ships.reduce((a,s)=>a+ldmStd(s),0);
+  const allStd=lm.ships.every(isStd);const totLdm=allStd?lm.ships.reduce((a,s)=>a+ldmStd(s),0):M.used;
   $('#lKpi').innerHTML=`<div><span>Ladefläche belegt</span><b>${de(M.used)} m</b><span>von 13,60 m</span></div>
-   <div><span>Lademeter nach Rechenstandard (Auftrag)</span><b>${de(totLdm)} LDM</b></div>
+   <div><span>${allStd?'Lademeter nach Rechenstandard (Auftrag)':'Lademeter laut Ladeplan (Sondermaße)'}</span><b>${de(totLdm)} LDM</b>${allStd?'':'<span>= belegte Ladelänge; Restbreite zählt voll</span>'}</div>
    <div><span>Gewicht geladen</span><b class="${M.kg>PAY?'bad':''}">${de(M.kg/1000,2)} t</b><span>Nutzlast 24,00 t</span></div>
    <div><span>Schwerpunkt ab Stirnwand</span><b>${M.kg?de(M.cog)+' m':'–'}</b><span>zulässig bei diesem Schwerpunkt: ${de(lim/1000,2)} t</span></div>
    <div><span>Entladereihenfolge</span><b class="${M.ord.length?'bad':'ok'}">${M.ord.length?'✗ '+M.blocked.size+' Pal. zugestellt':'✓ passt'}</b></div>
@@ -609,7 +633,7 @@ function planSvg(stages){
 function renderSel(){
   const b=$('#lSel');if(!selItem){b.classList.add('hidden');return}
   const s=lm.ships[selItem.ship];b.classList.remove('hidden');
-  b.innerHTML=`<b>Ausgewählt:</b> ${esc(s.name)} · ${s.type}${selItem.stack>1?' (2 Lagen)':''} · Position ${de(selItem.x/100)} m<br>
+  b.innerHTML=`<b>Ausgewählt:</b> ${esc(s.name)} · ${TLAB[s.type]||s.type}${selItem.stack>1?' (2 Lagen)':''} · Position ${de(selItem.x/100)} m<br>
   <button class="btn sec" id="sRot">⟳ drehen</button> ${selItem.stack>1?'<button class="btn sec" id="sUn">obere Lage weg</button>':''} <button class="btn sec" id="sDel">🗑 entfernen</button>`;
   $('#sRot').onclick=()=>{const r={...selItem,l:selItem.w,w:selItem.l};if(free(r,selItem)){selItem.l=r.l;selItem.w=r.w;renderLAll()}else alert('Kein Platz zum Drehen.')};
   $('#sDel').onclick=()=>{items=items.filter(i=>i!==selItem);selItem=null;renderLAll()};
@@ -638,7 +662,7 @@ function bindSvg(){
 function placeAt(px,py){
   const s=lm.ships[curShip];if(!s){alert('Bitte zuerst eine Sendung anlegen bzw. wählen.');return}
   if(shipCount(curShip)>=s.n){alert('Diese Sendung ist vollständig geladen. Wähle die nächste Sendung.');return}
-  const d=dims(s.type,$('#lOri').value);
+  const d=dims(s,$('#lOri').value);
   let r={x:Math.round((px-d.l/2)/5)*5,y:Math.round((py-d.w/2)/4)*4,l:d.l,w:d.w};
   r.x=Math.min(Math.max(0,r.x),TL-r.l);r.y=Math.min(Math.max(0,r.y),TW-r.w);
   r=findFree(r);if(!r){alert('Kein Platz mehr für diese Palette.');return}
@@ -651,8 +675,9 @@ document.addEventListener('keydown',e=>{if(!selItem||$('#v-load').classList.cont
 
 function sampleLoad(){
   items=[];let x=0;
+  if(lm.layout){lm.layout.forEach(([i,x,y,l,w])=>items.push({id:uid++,ship:i,x,y,l,w,stack:1}));selItem=null;renderLAll();return}
   const order=lm.ships.map((s,i)=>i).sort((a,b)=>lm.ships[b].stop-lm.ships[a].stop);
-  for(const i of order){const s=lm.ships[i];const d=dims(s.type,'auto');const per=Math.floor(TW/d.w);let pos=s.stack?Math.ceil(s.n/2):s.n;let left=s.n;
+  for(const i of order){const s=lm.ships[i];const d=dims(s,'auto');const per=Math.max(1,Math.floor((TW+0.01)/d.w));let pos=s.stack?Math.ceil(s.n/2):s.n;let left=s.n;
     while(pos>0){for(let k=0;k<per&&pos>0;k++){const st=s.stack&&left>=2?2:1;items.push({id:uid++,ship:i,x,y:k*d.w,l:d.l,w:d.w,stack:st});left-=st;pos--}x+=d.l}}
   selItem=null;renderLAll();
 }
