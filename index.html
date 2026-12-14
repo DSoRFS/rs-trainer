@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
 /* ===== App-Funktionen (PWA): Installieren, Offline, Updates – Stand 28.11.2026 ===== */
-const APP = { version: '2026-12-12-3', prompt: null, installed: false };
+const APP = { version: '2026-12-14-2', prompt: null, installed: false };
 const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const IS_STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); APP.prompt = e; appInstallUI(); });
