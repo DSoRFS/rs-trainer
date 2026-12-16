@@ -102,6 +102,7 @@ footer{text-align:center;color:var(--mut);font-size:.78rem;padding:20px}
       <tr><td>alle anderen (Gitterbox, Halbpalette, Kisten, Einwegpaletten, Maschinen, Sondermaße)</td><td>individuell</td><td colspan="2"><b>keine Flächenformel</b> – Ladeplan zeichnen (Draufsicht, 2,40 m breit) und belegte Ladelänge ablesen</td></tr>
     </table>
     <div class="box"><b>Achtung:</b> Der Teiler 2,5 bei EUR-Paletten heißt „2,5 Paletten je Lademeter“ – er ist nicht die Fahrzeugbreite.</div>
+    <div class="box"><b>Freie Stellplätze zählen voll:</b> Die Schnellregel (÷ 2,5 bzw. ÷ 2) stimmt nur, wenn alle Stellplätze einer Reihe belegt sind. Bleibt ein Stellplatz frei und wird dort kein anderer Ladungsträger hingestellt (oder passt keiner hin), gilt die Fläche als verbraucht.<br>Beispiel: 6 Industriepaletten 2-fach stapelbar = 3 Stellplätze → 2 Reihen à 1,00 m = 2,00 LDM (nicht 3 ÷ 2 = 1,50). Steht neben der einzelnen Industriepalette eine EUR-Palette quer, teilen sie sich die Reihe.<br>Der Rechner sucht deshalb immer den kürzesten Ladeplan und weist Abweichungen zur Schnellregel aus.</div>
     <div class="box"><b>Ladeplan bei Sondermaßen:</b> Kann die Restbreite neben einem Gut <b>nicht</b> für andere Ladung genutzt werden, zählt die <b>volle Breite</b>.<br>Beispiel 1: Kiste 2,20 × 1,00 m quer → 1,00 LDM (nicht 2,20 × 1,00 ÷ 2,40 = 0,92), die 20 cm daneben sind nicht nutzbar.<br>Beispiel 2: Einwegpalette 1,60 × 1,00 m quer + daneben 1 EUR-Palette längs (0,80 m breit, 1,20 m lang): 1,60 + 0,80 = 2,40 m → zusammen 1,20 LDM.<br>Beispiel 3: Gitterbox 1,24 × 0,835 m → 2 Stück längs nebeneinander (1,67 m breit), Reihenlänge 1,24 m; 4 Gitterboxen = 2 Reihen = 2,48 LDM.</div>
     <div class="box"><b>Stapelbar?</b> Erst die Stellplätze ermitteln: Anzahl ÷ Stapelfaktor, immer <b>aufrunden</b>. Beispiel: 15 EUR-Paletten, 2-fach stapelbar → 8 Stellplätze → 8 ÷ 2,5 = 3,20 LDM.</div>
     <div class="box blue"><b>Haustarif Robert-Franck-Spedition (Beispielwerte):</b> 1 Lademeter = 1.500 kg (Lademetergewicht); frachtpflichtig ist der höhere Wert aus tatsächlichem Gewicht und Lademeter- bzw. Volumengewicht. Teilladung national: 0,18 € je Lademeter und km, Mindestfracht 180,00 €.</div>
@@ -153,68 +154,87 @@ document.getElementById('veh').onchange=calc;document.getElementById('km').oninp
 
 function dims(p){return p.t==="CUS"?{l:p.l,b:p.b}:{l:TYPES[p.t].l,b:TYPES[p.t].b}}
 const BW=2.4,EPS=1e-6;
-const STDF={EUR:{per:0.4,q:"÷ 2,5",o:[{w:0.8,d:1.2,lab:"längs"},{w:1.2,d:0.8,lab:"quer"}]},IND:{per:0.5,q:"÷ 2",o:[{w:1.0,d:1.2,lab:"längs"},{w:1.2,d:1.0,lab:"quer"}]}};
+const STDF={EUR:{per:0.4,q:"÷ 2,5"},IND:{per:0.5,q:"÷ 2"}};
 function pname(p){return p.t==="CUS"?`Packstück ${f2(p.l)} × ${f2(p.b)} m`:TYPES[p.t].n}
-/* Lademeter nach Abschnitt 1a: Flächenformel nur für EUR- und Industriepaletten,
-   alle anderen Güter über einen Ladeplan (Ladefläche 2,40 m breit). Nicht nutzbare Restbreite zählt voll. */
+/* Lademeter = belegte Ladelänge laut Ladeplan (Rechenbreite 2,40 m).
+   Ein Stellplatz bzw. eine Restfläche, auf die kein anderer Ladungsträger gestellt wird
+   (oder gestellt werden kann), gilt als verbraucht und zählt voll.
+   Die Flächenformel (EUR ÷ 2,5, Industrie ÷ 2) stimmt nur, wenn alle Stellplätze belegt sind. */
 function planFor(list){
- const items=[],std={};let over=[];
- list.forEach((p,i)=>{if(!p.n)return;const sp=Math.ceil(p.n/(p.s||1));
-  if(p.t==="EUR"||p.t==="IND"){std[i]=sp;return}
-  const d=dims(p);for(let k=0;k<sp;k++)items.push({pi:i,a:d.l,b:d.b});});
- items.sort((x,y)=>y.a*y.b-x.a*x.b);
- const rows=[],left={};items.forEach(it=>left[it.pi]=(left[it.pi]||0)+1);
- items.forEach(it=>{left[it.pi]--;
-  let opts=[{w:it.a,d:it.b},{w:it.b,d:it.a}].filter(o=>o.w<=BW+EPS);
-  if(!opts.length){over.push(it.pi);opts=[{w:BW,d:Math.max(it.a,it.b),wide:true}];}
-  for(const r of rows){const o=opts.filter(o=>o.w<=BW-r.used+EPS&&o.d<=r.d+EPS).sort((x,y)=>y.w-x.w)[0];
-   if(o){r.items.push({pi:it.pi,x:r.used,w:o.w,d:o.d,a:it.a,b:it.b});r.used+=o.w;return}}
-  const cap=o=>Math.max(1,Math.min(Math.floor((BW+EPS)/o.w),left[it.pi]+1));
-  const o=opts.slice().sort((x,y)=>(x.d/cap(x))-(y.d/cap(y))||x.d-y.d)[0];
-  rows.push({d:o.d,used:o.w,items:[{pi:it.pi,x:0,w:o.w,d:o.d,a:it.a,b:it.b}],fill:[]});
- });
- // Restbreite neben Sondermaßen mit EUR-/Industriepaletten belegen, wenn es Ladelänge spart
- rows.forEach(r=>{for(;;){let best=null;
-  for(const i in std){if(std[i]<=0)continue;const t=list[i].t,S=STDF[t];
-   for(const o of S.o){const res=BW-r.used;if(o.w>res+EPS)continue;const m=Math.min(std[i],Math.floor((res+EPS)/o.w));if(!m)continue;
-    const nd=Math.max(r.d,o.d),ben=m*S.per-(nd-r.d);if(ben>EPS&&(!best||ben>best.ben))best={i,o,m,nd,ben,t};}}
-  if(!best)break;
-  for(let k=0;k<best.m;k++){r.items.push({pi:+best.i,x:r.used,w:best.o.w,d:best.o.d,std:true,lab:best.o.lab});r.used+=best.o.w;}
-  r.fill.push({i:+best.i,m:best.m,lab:best.o.lab});r.d=best.nd;std[best.i]-=best.m;}});
- let ldm=rows.reduce((s,r)=>s+r.d,0);
- for(const i in std)ldm+=std[i]*STDF[list[i].t].per;
- return {rows,std,ldm,over};
+ const T=[],over=[];
+ list.forEach((p,i)=>{if(!p.n)return;const sp=Math.ceil(p.n/(p.s||1));const d=dims(p);
+  const L=Math.max(d.l,d.b),B=Math.min(d.l,d.b);let o=[];
+  if(L<=BW+EPS)o.push({w:L,d:B,ori:"quer"});
+  if(B<=BW+EPS&&Math.abs(L-B)>EPS)o.push({w:B,d:L,ori:"längs"});
+  if(Math.abs(L-B)<=EPS&&!o.length)o.push({w:B,d:L,ori:"längs"});
+  if(!o.length){over.push(i);o=[{w:BW,d:L,ori:"überbreit"}]}
+  T.push({pi:i,sp,o});});
+ const K=T.length;
+ // Reihen-Muster: welche Ladungsträger passen nebeneinander auf 2,40 m?
+ const pats=new Map();
+ (function rec(ti,oi,cnt,w,dmax,items){
+  if(items.length){const key=cnt.join(",");const e=pats.get(key);if(!e||dmax<e.d-EPS)pats.set(key,{cnt:cnt.slice(),d:dmax,items:items.slice(),w})}
+  for(let t=ti;t<K;t++)for(let k=(t===ti?oi:0);k<T[t].o.length;k++){const o=T[t].o[k];
+   if(cnt[t]>=T[t].sp||w+o.w>BW+EPS)continue;
+   cnt[t]++;items.push({t,o});rec(t,k,cnt,w+o.w,Math.max(dmax,o.d),items);items.pop();cnt[t]--;}
+ })(0,0,new Array(K).fill(0),0,0,[]);
+ const P=[...pats.values()];
+ const rad=[];let N=1;T.forEach(t=>{rad.push(N);N*=t.sp+1});
+ P.forEach(p=>p.idx=p.cnt.reduce((s,c,t)=>s+c*rad[t],0));
+ const goal=T.reduce((s,t,k)=>s+t.sp*rad[k],0);
+ let rows=[];
+ if(N<=400000){
+  const f=new Float64Array(N).fill(Infinity),ch=new Int32Array(N).fill(-1);f[0]=0;
+  const st=new Array(K).fill(0);
+  for(let x=1;x<N;x++){let r=x;for(let k=K-1;k>=0;k--){st[k]=Math.floor(r/rad[k]);r-=st[k]*rad[k]}
+   let best=Infinity,bi=-1;
+   for(let j=0;j<P.length;j++){const p=P[j];let ok=true;for(let k=0;k<K;k++)if(p.cnt[k]>st[k]){ok=false;break}
+    if(!ok)continue;const v=f[x-p.idx]+p.d;if(v<best-EPS||(v<=best+EPS&&bi>=0&&p.items.length>P[bi].items.length)){best=v;bi=j}}
+   f[x]=best;ch[x]=bi;}
+  let x=goal;while(x>0){const p=P[ch[x]];rows.push(p);x-=p.idx}
+ }else{ // sehr große Mengen: schrittweise die effizienteste Reihe wählen
+  const left=T.map(t=>t.sp);
+  while(left.some(c=>c>0)){let best=null,bv=Infinity;
+   for(const p of P){if(p.cnt.some((c,k)=>c>left[k]))continue;const v=p.d/p.items.length-p.w*1e-3;if(v<bv){bv=v;best=p}}
+   rows.push(best);best.cnt.forEach((c,k)=>left[k]-=c);}
+ }
+ rows.sort((a,b)=>b.w-a.w||b.items.length-a.items.length||a.d-b.d||a.items.map(i=>i.t).join().localeCompare(b.items.map(i=>i.t).join()));
+ rows=rows.map(p=>{let y=0;return {d:p.d,used:p.w,items:p.items.map(({t,o})=>{const it={pi:T[t].pi,x:y,w:o.w,d:o.d,ori:o.ori};y+=o.w;return it})}});
+ const ldm=rows.reduce((s,r)=>s+r.d,0);
+ const allStd=T.every(t=>list[t.pi].t==="EUR"||list[t.pi].t==="IND");
+ const formel=allStd?T.reduce((s,t)=>s+t.sp*STDF[list[t.pi].t].per,0):null;
+ return {rows,ldm,over,formel};
 }
 function calc(){
  const v=VEH[+document.getElementById('veh').value];const km=+document.getElementById('km').value||0;
  let kg=0,stell=0,way=[],warnH=[];
  const P=planFor(pos);
  pos.forEach((p,i)=>{if(!p.n)return;const sp=Math.ceil(p.n/p.s);kg+=p.n*p.kg;stell+=sp;
-   way.push(`Pos. ${i+1}: ${p.n} × ${pname(p)}`+(p.s>1?`, ${p.s}-fach stapelbar → ${p.n} ÷ ${p.s} = ${f2(p.n/p.s)} → aufgerundet ${sp} Stellplätze`:` → ${sp} ${sp==1?"Stellplatz":"Stellplätze"}`)+
-     (p.t==="EUR"||p.t==="IND"?` (Flächenformel erlaubt)`:` (Sondermaß → Ladeplan)`));
+   way.push(`Pos. ${i+1}: ${p.n} × ${pname(p)}`+(p.s>1?`, ${p.s}-fach stapelbar → ${p.n} ÷ ${p.s} = ${f2(p.n/p.s)} → aufgerundet ${sp} ${sp==1?"Stellplatz":"Stellplätze"}`:` → ${sp} ${sp==1?"Stellplatz":"Stellplätze"}`));
    if(p.h*p.s>v.h+1e-9)warnH.push(`Pos. ${i+1}: Stapelhöhe ${f2(p.h*p.s)} m > Innenhöhe ${f2(v.h)} m`);});
  if(P.rows.length){
-  way.push(`\nLadeplan für die Sondermaße (Ladefläche 2,40 m breit):`);
-  let k=0;const sigr=r=>r.d.toFixed(3)+"|"+r.items.map(it=>it.pi+":"+it.w.toFixed(3)+":"+it.d.toFixed(3)).join(",");
-  while(k<P.rows.length){let j=k;while(j+1<P.rows.length&&sigr(P.rows[j+1])===sigr(P.rows[k]))j++;
-   const r=P.rows[k],cnt=j-k+1,res=BW-r.used;
-   const parts=[];const g={};r.items.forEach(it=>{const key=it.pi+"|"+it.w+"|"+it.d;g[key]=g[key]||{it,n:0};g[key].n++});
-   Object.values(g).forEach(({it,n})=>{const p=pos[it.pi];
-     if(it.std)parts.push(`${n} × ${TYPES[p.t].n} ${it.lab} (${f2(it.w)} m breit, ${f2(it.d)} m lang)`);
-     else{const lie=Math.abs(it.w-Math.max(it.a,it.b))<EPS&&Math.abs(it.a-it.b)>EPS?"quer":"längs";parts.push(`${n} × Pos. ${it.pi+1} ${lie} (${f2(it.w)} m breit, ${f2(it.d)} m lang)`)}});
+  way.push(`\nLadeplan (Ladefläche 2,40 m breit, Reihen von vorn nach hinten):`);
+  const sig=r=>r.d.toFixed(3)+"|"+r.items.map(it=>it.pi+":"+it.w.toFixed(3)+":"+it.d.toFixed(3)).join(",");
+  let k=0;
+  while(k<P.rows.length){let j=k;while(j+1<P.rows.length&&sig(P.rows[j+1])===sig(P.rows[k]))j++;
+   const r=P.rows[k],cnt=j-k+1,res=BW-r.used;const g={};
+   r.items.forEach(it=>{const key=it.pi+"|"+it.ori;g[key]=g[key]||{it,n:0};g[key].n++});
+   const parts=Object.values(g).map(({it,n})=>`${n} × Pos. ${it.pi+1} ${it.ori} (${f2(it.w)} m breit, ${f2(it.d)} m lang)`);
+   const notes=[];
+   if(res>0.005)notes.push(`Restbreite ${f2(res)} m frei – kein weiterer Ladungsträger steht dort → zählt voll`);
+   if(r.items.some(it=>it.d<r.d-0.005))notes.push(`Fläche hinter den kürzeren Ladungsträgern zählt mit (Reihenlänge = längster Ladungsträger)`);
    way.push(`  ${cnt>1?`Reihen ${k+1}–${j+1}`:`Reihe ${k+1}`}: ${parts.join(" + ")} → belegte Breite ${f2(r.used)} m`+
-     (res>0.005?`, Restbreite ${f2(res)} m nicht nutzbar → zählt voll`:``)+`\n        Ladelänge ${cnt>1?`${cnt} × ${f2(r.d)} m = ${f2(cnt*r.d)} m`:`${f2(r.d)} m`}`);
+     (notes.length?`\n        ${notes.join("; ")}`:``)+`\n        Ladelänge ${cnt>1?`${cnt} × ${f2(r.d)} m = ${f2(cnt*r.d)} m`:`${f2(r.d)} m`}`);
    k=j+1;}
-  const used={};P.rows.forEach(r=>r.fill.forEach(f=>used[f.i]=(used[f.i]||0)+f.m));
-  for(const i in used)way.push(`  (Davon ${used[i]} ${used[i]==1?"Stellplatz":"Stellplätze"} von Pos. ${+i+1} in der Restbreite neben den Sondermaßen – sie teilen sich die Ladelänge.)`);
  }
- for(const i in P.std){if(P.std[i]<=0)continue;const t=pos[i].t;
-  way.push(`Pos. ${+i+1}: ${P.std[i]} ${TYPES[t].n}n-Stellplätze ${STDF[t].q} = ${f2(P.std[i]*STDF[t].per)} LDM`);}
  P.over.forEach(i=>warnH.push(`Pos. ${i+1}: Packstück breiter als 2,40 m – Sondertransport prüfen`));
  const ldmR=Math.round(P.ldm*100)/100;
+ way.push(`\nSumme Lademeter (Ladeplan): ${f2(ldmR)} LDM`);
+ if(P.formel!=null){const fR=Math.round(P.formel*100)/100;
+   way.push(Math.abs(fR-ldmR)<0.005?`Kontrolle Flächenformel (EUR ÷ 2,5 · Industrie ÷ 2): ${f2(fR)} LDM – stimmt überein, alle Stellplätze sind belegt.`
+     :`Zum Vergleich Flächenformel (EUR ÷ 2,5 · Industrie ÷ 2): ${f2(fR)} LDM. Sie ist hier zu niedrig, weil nicht alle Stellplätze belegt werden können – ein freier Stellplatz, auf den kein anderer Ladungsträger passt, gilt als verbraucht.`);}
  const ldmKg=ldmR*1500;const fpg=Math.max(kg,ldmKg);
  const price=Math.max(ldmR*km*0.18,180);
- way.push(`\nSumme Lademeter: ${f2(ldmR)} LDM`);
  way.push(`Lademetergewicht: ${f2(ldmR)} × 1.500 kg = ${f0(ldmKg)} kg · tatsächlich ${f0(kg)} kg → frachtpflichtig ${f0(fpg)} kg`);
  way.push(`Teilladung: ${f2(ldmR)} LDM × ${f0(km)} km × 0,18 € = ${f2(ldmR*km*0.18)} €`+(ldmR*km*0.18<180?` → Mindestfracht 180,00 €`:``));
  document.getElementById('way').textContent=way.join("\n");
@@ -228,20 +248,17 @@ function calc(){
  draw(v,P);
 }
 function draw(v,P){
- const W=900;let total=P.ldm;const sc=W/Math.max(v.len,total,1),H=BW*sc;let x=0;let rects=[];
+ const W=900;const sc=W/Math.max(v.len,P.ldm,1),H=BW*sc;let x=0;let rects=[];
  const col={EUR:"#24527e",IND:"#e07a1f",HALB:"#2e7d32",GB:"#7b4aa0",CUS:"#8a6d3b"};
  P.rows.forEach(r=>{
   r.items.forEach(it=>{const p=pos[it.pi];const c=col[p.t];
-   rects.push(`<rect x="${x*sc+1}" y="${it.x*sc+1}" width="${it.d*sc-2}" height="${it.w*sc-2}" fill="${c}" rx="3"/><text x="${(x+it.d/2)*sc}" y="${(it.x+it.w/2)*sc+5}" fill="#fff" font-size="13" text-anchor="middle">${it.pi+1}</text>`)});
-  if(BW-r.used>0.005)rects.push(`<rect x="${x*sc+1}" y="${r.used*sc+1}" width="${r.d*sc-2}" height="${(BW-r.used)*sc-2}" fill="url(#hatch)" stroke="#c62828" stroke-dasharray="4 3"/>`);
+   if(it.d<r.d-0.005)rects.push(`<rect x="${(x+it.d)*sc+1}" y="${it.x*sc+1}" width="${(r.d-it.d)*sc-2}" height="${it.w*sc-2}" fill="url(#hatch)" stroke="#c62828" stroke-dasharray="4 3"/>`);
+   rects.push(`<rect x="${x*sc+1}" y="${it.x*sc+1}" width="${it.d*sc-2}" height="${it.w*sc-2}" fill="${c}" rx="3"/><text x="${(x+it.d/2)*sc}" y="${(it.x+it.w/2)*sc+5}" fill="#fff" font-size="13" text-anchor="middle">${it.pi+1}${p.s>1?" ("+p.s+"×)":""}</text>`)});
+  if(BW-r.used>0.005)rects.push(`<rect x="${x*sc+1}" y="${r.used*sc+1}" width="${r.d*sc-2}" height="${(BW-r.used)*sc-2}" fill="url(#hatch)" stroke="#c62828" stroke-dasharray="4 3"/><text x="${(x+r.d/2)*sc}" y="${(r.used+(BW-r.used)/2)*sc+5}" fill="#c62828" font-size="12" text-anchor="middle">frei</text>`);
   rects.push(`<line x1="${(x+r.d)*sc}" y1="0" x2="${(x+r.d)*sc}" y2="${H}" stroke="#16324f" stroke-width="1" stroke-dasharray="3 3"/>`);
   x+=r.d;});
- for(const i in P.std){const sp=P.std[i];if(sp<=0)continue;const p=pos[i];const c=col[p.t];
-  const across=p.t==="EUR"?3:2,dl=p.t==="EUR"?1.2:1.0,dw=p.t==="EUR"?0.8:1.2;
-  for(let k=0;k<sp;k++){const r=Math.floor(k/across),cc=k%across;rects.push(`<rect x="${(x+r*dl)*sc+1}" y="${cc*dw*sc+1}" width="${dl*sc-2}" height="${dw*sc-2}" fill="${c}" rx="3"/><text x="${(x+r*dl+dl/2)*sc}" y="${(cc*dw+dw/2)*sc+5}" fill="#fff" font-size="13" text-anchor="middle">${+i+1}${p.s>1?" ("+p.s+"×)":""}</text>`)}
-  x+=sp*STDF[p.t].per;}
  const over=P.ldm>v.len+1e-9;const totalW=Math.max(P.ldm,v.len)*sc;
- document.getElementById('drawing').innerHTML=`<div style="font-size:.85rem;color:var(--mut)">Draufsicht Ladefläche (Breite 2,40 m; Zahl = Position). Sondermaße als Ladeplan, <span style="color:#c62828">rot schraffiert</span> = Restbreite, die nicht genutzt werden kann und voll zählt. EUR-/Industriepaletten nach Flächenformel (vereinfacht dargestellt).</div>
+ document.getElementById('drawing').innerHTML=`<div style="font-size:.85rem;color:var(--mut)">Ladeplan, Draufsicht (Breite 2,40 m; Zahl = Position). <span style="color:#c62828">Rot schraffiert</span> = Fläche, auf der kein anderer Ladungsträger steht bzw. stehen kann – sie gilt als verbraucht und zählt voll.</div>
  <svg viewBox="0 0 ${totalW+4} ${H+30}"><defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#e57373" stroke-width="2"/></pattern></defs><rect x="0" y="0" width="${v.len*sc}" height="${H}" fill="#eef2f7" stroke="#16324f" stroke-width="2"/>${rects.join("")}
  ${over?`<line x1="${v.len*sc}" y1="0" x2="${v.len*sc}" y2="${H}" stroke="#c62828" stroke-width="4"/>`:""}
  <text x="0" y="${H+22}" font-size="16" fill="#1d2733">0 m</text><text x="${v.len*sc}" y="${H+22}" font-size="16" fill="#1d2733" text-anchor="end">${f2(v.len)} m</text></svg>`;
@@ -253,17 +270,17 @@ let cur=null,right=0,tries=0;
 function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function newTask(){
  const kind=rnd(0,6);let txt,sol;
- if(kind===0){const n=rnd(5,30);txt=`Die Weinkellerei Neckarhalde eG lädt ${n} EUR-Paletten (nicht stapelbar). Wie viele Lademeter benötigt die Sendung?`;sol=n/2.5}
- else if(kind===1){const n=rnd(4,20);txt=`Die Bietigheimer Maschinenbau GmbH versendet ${n} Industriepaletten (nicht stapelbar). Berechnen Sie die Lademeter.`;sol=n/2}
- else if(kind===2){const n=rnd(7,33),s=2;txt=`Barockstadt Kosmetik übergibt ${n} EUR-Paletten, 2-fach stapelbar. Berechnen Sie die Lademeter.`;sol=Math.ceil(n/s)/2.5}
- else if(kind===3){const a=rnd(4,16),b=rnd(2,10);txt=`Die Schwabenpower AG lädt ${a} EUR-Paletten und ${b} Industriepaletten (alle nicht stapelbar). Berechnen Sie die Lademeter insgesamt.`;sol=a/2.5+b/2}
- else if(kind===4){const n=rnd(2,8),l=[2.0,2.1,2.2,2.3][rnd(0,3)],b=[0.9,1.0,1.1][rnd(0,2)];txt=`Die Bietigheimer Maschinenbau GmbH verlädt ${n} Kisten mit je ${f2(l)} × ${f2(b)} m (nicht stapelbar). Die Kisten werden quer gestellt. Zeichnen Sie einen Ladeplan und ermitteln Sie die Lademeter.`;sol=planFor([{t:"CUS",n,s:1,l,b}]).ldm}
+ if(kind===0){const n=rnd(5,30);txt=`Die Weinkellerei Neckarhalde eG lädt ${n} EUR-Paletten (nicht stapelbar). Wie viele Lademeter benötigt die Sendung?`;sol=planFor([{t:"EUR",n,s:1}]).ldm}
+ else if(kind===1){const n=rnd(4,20);txt=`Die Bietigheimer Maschinenbau GmbH versendet ${n} Industriepaletten (nicht stapelbar). Berechnen Sie die Lademeter.`;sol=planFor([{t:"IND",n,s:1}]).ldm}
+ else if(kind===2){const n=rnd(7,33),s=2;txt=`Barockstadt Kosmetik übergibt ${n} EUR-Paletten, 2-fach stapelbar. Berechnen Sie die Lademeter.`;sol=planFor([{t:"EUR",n,s}]).ldm}
+ else if(kind===3){const a=rnd(4,16),b=rnd(2,10);txt=`Die Schwabenpower AG lädt ${a} EUR-Paletten und ${b} Industriepaletten (alle nicht stapelbar). Berechnen Sie die Lademeter insgesamt.`;sol=planFor([{t:"EUR",n:a,s:1},{t:"IND",n:b,s:1}]).ldm}
+ else if(kind===4){const n=rnd(2,8),l=[2.0,2.1,2.2,2.3][rnd(0,3)],b=[0.9,1.0,1.1][rnd(0,2)];txt=`Die Bietigheimer Maschinenbau GmbH verlädt ${n} Kisten mit je ${f2(l)} × ${f2(b)} m (nicht stapelbar). Zeichnen Sie einen Ladeplan und ermitteln Sie die Lademeter.`;sol=planFor([{t:"CUS",n,s:1,l,b}]).ldm}
  else if(kind===5){const n=rnd(3,12);txt=`Die Neckar-Metallbau GmbH übergibt ${n} Gitterboxen (1,24 × 0,835 m, nicht stapelbar). Ermitteln Sie die Lademeter mithilfe eines Ladeplans.`;sol=planFor([{t:"GB",n,s:1}]).ldm}
- else{const a=rnd(2,6),b=rnd(2,10);txt=`Die Schwabenpower AG lädt ${a} Einwegpaletten 1,60 × 1,00 m (quer gestellt) und ${b} EUR-Paletten (alle nicht stapelbar). Die Restbreite neben den Einwegpaletten wird mit EUR-Paletten (längs) belegt. Ermitteln Sie die Lademeter.`;sol=planFor([{t:"CUS",n:a,s:1,l:1.6,b:1.0},{t:"EUR",n:b,s:1}]).ldm}
+ else{const a=rnd(2,6),b=rnd(2,10);txt=`Die Schwabenpower AG lädt ${a} Einwegpaletten 1,60 × 1,00 m und ${b} EUR-Paletten (alle nicht stapelbar). Erstellen Sie einen Ladeplan mit möglichst kurzer Ladelänge (Tipp: neben eine quer gestellte Einwegpalette passt eine EUR-Palette längs) und ermitteln Sie die Lademeter.`;sol=planFor([{t:"CUS",n:a,s:1,l:1.6,b:1.0},{t:"EUR",n:b,s:1}]).ldm}
  cur={txt,sol:Math.round(sol*100)/100};document.getElementById('task').textContent=txt;document.getElementById('ans').value="";document.getElementById('tfb').innerHTML="";
 }
 document.getElementById('chk').onclick=()=>{const a=numDec(document.getElementById('ans').value);const fb=document.getElementById('tfb');tries++;
- if(Math.abs(a-cur.sol)<0.011){right++;fb.innerHTML=`<span class="ok">✔ Richtig: ${f2(cur.sol)} LDM</span>`}else{fb.innerHTML=`<span class="bad">✘ Nicht ganz.</span> Tipp: EUR ÷ 2,5 · Industrie ÷ 2 · bei stapelbaren Paletten erst Stellplätze bilden und aufrunden · alle anderen Güter: Ladeplan zeichnen, nicht nutzbare Restbreite zählt voll. <button class="btn sec" onclick="this.parentNode.innerHTML='Lösung: ${f2(cur.sol)} LDM'">Lösung zeigen</button>`}
+ if(Math.abs(a-cur.sol)<0.011){right++;fb.innerHTML=`<span class="ok">✔ Richtig: ${f2(cur.sol)} LDM</span>`}else{fb.innerHTML=`<span class="bad">✘ Nicht ganz.</span> Tipp: Erst Stellplätze bilden (stapelbar → aufrunden), dann Ladeplan: EUR 3 längs oder 2 quer, Industrie 2 quer nebeneinander. Ein Stellplatz, auf den kein anderer Ladungsträger passt, zählt voll (z. B. 1 einzelne Industriepalette = 1,00 LDM). <button class="btn sec" onclick="this.parentNode.innerHTML='Lösung: ${f2(cur.sol)} LDM'">Lösung zeigen</button>`}
  document.getElementById('tscore').textContent=`${right} richtig von ${tries} Versuchen`;};
 document.getElementById('newtask').onclick=newTask;newTask();
 document.getElementById('ans').addEventListener('keydown',e=>{if(e.key==="Enter")document.getElementById('chk').click()});
