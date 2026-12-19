@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haftungsrechner · RFS Spedition</title>
+<style>
+
+:root{--navy:#16324f;--navy2:#24527e;--acc:#e07a1f;--bg:#f3f5f8;--ink:#1d2733;--mut:#5d6b7a;--ok:#2e7d32;--bad:#c62828;--line:#d9e0e8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--navy);color:#fff;padding:14px 18px}
+header small{opacity:.8;display:block;font-size:.78rem}
+header h1{margin:4px 0 0;font-size:1.35rem}
+nav{display:flex;gap:6px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;overflow-x:auto}
+nav button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:20px;font-size:.95rem;cursor:pointer;white-space:nowrap;color:var(--ink)}
+nav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px;color:var(--navy)}
+.pos{display:grid;grid-template-columns:1.6fr .8fr .9fr .9fr .9fr auto;gap:8px;align-items:end;border-bottom:1px dashed var(--line);padding:8px 0}
+.pos label{font-size:.75rem;color:var(--mut);display:block}
+input,select{width:100%;font-size:1rem;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.custom{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.x{border:0;background:#fde8e8;color:var(--bad);border-radius:6px;padding:9px 12px;cursor:pointer;font-size:1rem}
+.btn{border:0;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:.95rem;cursor:pointer}
+.btn.sec{background:#e8eef5;color:var(--navy)}
+.grid2{display:grid;gap:12px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.pos{grid-template-columns:1fr 1fr}.pos .x{grid-column:span 2}}
+.big{font-size:2.2rem;font-weight:700;color:var(--navy)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi div{background:#f4f7fb;border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:1.3rem;color:var(--navy)}
+.kpi span{font-size:.8rem;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:#eef2f7}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{border-left:4px solid var(--acc);background:#fff7ef;padding:10px 12px;border-radius:6px;margin-top:10px;font-size:.92rem}
+.box.blue{border-color:var(--navy2);background:#eef4fb}
+.way{font-family:ui-monospace,Consolas,monospace;font-size:.9rem;background:#f7f9fb;border-radius:8px;padding:10px;white-space:pre-wrap}
+svg{width:100%;height:auto;display:block}
+.hidden{display:none}
+footer{text-align:center;color:var(--mut);font-size:.78rem;padding:20px}
+.fb{margin-top:8px}
+.row{display:grid;gap:8px;align-items:end;border-bottom:1px dashed var(--line);padding:8px 0}
+.row label,.fld label{font-size:.75rem;color:var(--mut);display:block}
+.r6{grid-template-columns:repeat(5,1fr) auto}
+.r5{grid-template-columns:1.6fr 1fr .8fr 1.4fr auto}
+@media(max-width:700px){.r6,.r5{grid-template-columns:1fr 1fr}.row .x{grid-column:span 2}}
+.flds{display:grid;gap:10px;align-items:end;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:.93rem}
+.chk input{width:auto;margin-top:3px}
+.tl td.dr{background:#e8f1fb}.tl td.pa{background:#e9f7ea}.tl td.ru{background:#f1ecf9}.tl td.ar{background:#fff4e5}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.78rem;background:#eef2f7;color:var(--navy)}
+.warn{border-left:4px solid var(--bad);background:#fdecec;padding:8px 12px;border-radius:6px;margin-top:8px;font-size:.92rem}
+.okbox{border-left:4px solid var(--ok);background:#eaf6eb;padding:8px 12px;border-radius:6px;margin-top:8px;font-size:.92rem}
+tr.sel td{background:#eaf6eb;font-weight:600}
+.num{text-align:right;white-space:nowrap}
+.q{background:#f7f9fb;border-radius:10px;padding:12px;margin:10px 0}
+.q .ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.q .ans input{max-width:180px}
+.bar{display:flex;height:26px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin-top:10px}
+.bar div{height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+
+</style>
+</head>
+<body>
+<header>
+  <small>Robert-Franck-Schule · Kaufmann/Kauffrau für Spedition und Logistikdienstleistung · LF 3–5, 10 · 1.–3. AJ</small>
+  <h1>Haftungsrechner – alle Verkehrsträger</h1>
+</header>
+<nav>
+  <button data-v="calc" class="on">Rechner</button>
+  <button data-v="train">Übungsmodus</button>
+  <button data-v="info">Übersicht</button>
+</nav>
+<main>
+
+<section id="v-calc">
+ <div class="card">
+  <h2>1 Verkehrsträger und Rechtsgrundlage</h2>
+  <div class="flds">
+   <div class="fld" style="grid-column:1/-1"><label>Rechtsgrundlage</label><select id="rg"></select></div>
+   <div class="fld" style="grid-column:1/-1;max-width:420px"><label>Schadensart</label><select id="art"></select></div>
+  </div>
+  <div id="rginfo" class="box blue"></div>
+ </div>
+ <div class="card">
+  <h2>2 Schadensfall</h2>
+  <div class="flds">
+   <div class="fld" id="fKg"><label>Rohgewicht des betroffenen Teils (kg)</label><input id="kg" type="number" step="any" value="640"></div>
+   <div class="fld" id="fPk"><label>Anzahl Packstücke/Einheiten (laut Konnossement)</label><input id="pk" type="number" min="0" value="1"></div>
+   <div class="fld" id="fSch"><label>Schaden / Warenwert des betroffenen Teils (€)</label><input id="sch" type="number" step="any" value="12500"></div>
+   <div class="fld" id="fFr"><label>Fracht (€)</label><input id="fr" type="number" step="any" value="980"></div>
+   <div class="fld"><label>SZR-Kurs: 1 SZR = … €</label><input id="k" type="number" step="any" value="1.19"></div>
+   <div class="fld" id="fKor"><label>vereinbarte Haftung (SZR/kg, § 449 HGB)</label><input id="kor" type="number" step="any" value="8.33"></div>
+   <div class="fld" id="fWd"><label>Wertangabe / Lieferwertangabe (€, 0 = keine)</label><input id="wd" type="number" step="any" value="0"></div>
+   <div class="fld" id="fKo"><label>zusätzlich zu erstattende Fracht, Zölle, Kosten (€)</label><input id="ko" type="number" step="any" value="0"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="qual"> <span>Schaden durch <b>Vorsatz oder Leichtfertigkeit</b> (qualifiziertes Verschulden) verursacht</span></label>
+  <p style="font-size:.8rem;color:var(--mut);margin:4px 0 0">SZR-Kurs: Tageskurs aus der Aufgabe übernehmen (Bundesbank September 2026: rund 1,19–1,20 €).</p>
+ </div>
+ <div class="card" id="out"></div>
+</section>
+
+<section id="v-train" class="hidden">
+ <div class="card">
+  <h2>Übungsmodus</h2>
+  <p>Ermitteln Sie die Rechtsgrundlage, den Haftungshöchstbetrag und den Schadenersatz. Beträge in € mit zwei Nachkommastellen.</p>
+  <div id="task"></div>
+  <p><button class="btn" id="chk">Prüfen</button> <button class="btn sec" id="sol">Lösung zeigen</button> <button class="btn sec" id="new">Neue Aufgabe</button></p>
+  <div id="fb"></div>
+ </div>
+</section>
+
+<section id="v-info" class="hidden">
+ <div class="card">
+  <h2>Haftung im Überblick</h2>
+  <div style="overflow-x:auto"><table id="ov"></table></div>
+  <div class="box"><b>Rechenweg (Güterschaden):</b> Rohgewicht in kg × SZR je kg × SZR-Kurs = Haftungshöchstbetrag → Vergleich mit dem Schaden → ersetzt wird der <b>niedrigere</b> Betrag.</div>
+  <div class="box blue"><b>Welche Rechtsgrundlage?</b> Straße national: HGB (mit ADSp 2017, wenn vereinbart) · Straße grenzüberschreitend: CMR (zwingend) · Luft: Montrealer Übereinkommen · See: HGB §§ 481 ff. (Haager/Visby-Regeln) · Bahn international: CIM · Binnenschiff international: CMNI · Spediteur: §§ 453 ff. HGB und ADSp 2017 · multimodal: § 452 HGB (Schadensort bekannt → Recht der Teilstrecke, § 452a).</div>
+  <p style="font-size:.8rem;color:var(--mut)">Stand der Werte: 12/2026 (MÜ 26 SZR/kg seit 28.12.2024). Vor Verwendung in Prüfungsaufgaben mit dem aktuellen Gesetzestext abgleichen.</p>
+ </div>
+</section>
+</main>
+<footer>Lernwerkzeug für den Unterricht · Robert-Franck-Spedition GmbH &amp; Co. KG ist ein fiktives Modellunternehmen · Keine Rechtsberatung · Es werden keine Daten gespeichert · So</footer>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const f=(n,d=2)=>(isFinite(n)?n:0).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur=n=>f(n,2)+' €';
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const r3=n=>Math.round((n+Number.EPSILON)*1000)/1000;
+const val=el=>{const v=parseFloat(String(el.value).replace(',','.'));return isFinite(v)?v:0};
+const V=id=>val(document.getElementById(id));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rnd=(a,b,st=1)=>a+Math.floor(Math.random()*((b-a)/st+1))*st;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const near=(a,b,t=0.011)=>Math.abs(a-b)<=t;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$$('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+b.dataset.v));window.scrollTo(0,0)});
+
+const HGBFR={anz:'äußerlich erkennbar: spätestens bei Ablieferung; nicht erkennbar: innerhalb von 7 Tagen; Lieferfristüberschreitung: innerhalb von 21 Tagen (§ 438 HGB)',verj:'1 Jahr; bei Vorsatz oder Leichtfertigkeit 3 Jahre (§ 439 HGB)'};
+const RG=[
+ {id:'hgb',g:'Straße national (auch Bahn/Binnenschiff national)',n:'HGB-Frachtrecht – Frachtführer (§§ 407 ff. HGB)',kg:8.33,norm:'§ 431 Abs. 1 HGB',kor:true,ko:'§ 432 HGB',
+  lf:{x:3,norm:'§ 431 Abs. 3 HGB'},vm:{x:3,norm:'§ 433 HGB'},qual:'§ 435 HGB',
+  pr:'Obhutshaftung (verschuldensunabhängig) von der Übernahme bis zur Ablieferung (§ 425 HGB); Befreiung nur bei unabwendbarem Ereignis (§ 426) oder besonderen Ausschlüssen (§ 427).',...HGBFR},
+ {id:'adsp',g:'Spedition',n:'ADSp 2017 – Spediteur, Güterschaden (Ziff. 23.1 und 23.1.3)',kg:8.33,norm:'Ziff. 23.1.1 ADSp 2017 i. V. m. § 431 HGB',fall:true,ko:'§ 432 HGB',
+  lf:{x:3,norm:'§ 431 Abs. 3 HGB (Spediteur in der Rolle des Frachtführers, §§ 458–460 HGB)'},vm:{x:3,cap:125000,norm:'Ziff. 23.3 ADSp 2017'},qual:'Ziff. 27 ADSp 2017 / § 435 HGB',
+  pr:'Güterschäden in der Obhut des Spediteurs (z. B. Umschlag, Selbsteintritt, Fixkosten, Sammelladung): verschuldensunabhängig wie ein Frachtführer (§ 461 Abs. 1, §§ 458–460 HGB). Sonstige Pflichtverletzungen (z. B. falscher Frachtführer ausgewählt): vermutetes Verschulden (§ 461 Abs. 2 HGB).',
+  anz:'wie HGB-Frachtrecht (§ 438 HGB)',verj:'1 Jahr (§ 463 i. V. m. § 439 HGB)',
+  note:'Zusätzlich je Schadenereignis höchstens 2,5 Mio. € oder 2 SZR/kg (der höhere Betrag, Ziff. 23.4).'},
+ {id:'lager',g:'Lager',n:'ADSp 2017 – verfügte Lagerung (Ziff. 24)',kg:8.33,norm:'Ziff. 24.1 ADSp 2017',cap:35000,qual:'Ziff. 27 ADSp 2017',
+  pr:'Lagerhalter haftet für Verlust und Beschädigung bei vermutetem Verschulden (§ 475 HGB).',anz:'unverzüglich bei Auslagerung bzw. Entdeckung anzeigen',verj:'1 Jahr (§ 475a i. V. m. § 439 HGB)',
+  note:'Inventurdifferenzen: höchstens 70.000 € je Jahr (Ziff. 24.1 ADSp 2017).'},
+ {id:'cmr',g:'Straße grenzüberschreitend',n:'CMR – grenzüberschreitender Straßengüterverkehr',kg:8.33,norm:'Art. 23 Abs. 3 CMR',ko:'Art. 23 Abs. 4 CMR',wd:'Art. 24 und 26 CMR',
+  lf:{x:1,norm:'Art. 23 Abs. 5 CMR'},qual:'Art. 29 CMR',
+  pr:'Obhutshaftung (verschuldensunabhängig) von der Übernahme bis zur Ablieferung (Art. 17 CMR); Befreiung bei unvermeidbaren Umständen (Art. 17 Abs. 2).',
+  anz:'äußerlich erkennbar: bei Ablieferung; nicht erkennbar: innerhalb von 7 Tagen (ohne Sonn- und Feiertage); Lieferfristüberschreitung: innerhalb von 21 Tagen (Art. 30 CMR)',verj:'1 Jahr; bei Vorsatz 3 Jahre (Art. 32 CMR)'},
+ {id:'mue',g:'Luftfracht',n:'Montrealer Übereinkommen (MÜ) – Luftfrachtführer',kg:26,norm:'Art. 22 Abs. 3 MÜ',wd:'Art. 22 Abs. 3 MÜ (Declared Value for Carriage)',
+  lf:{kg:26,norm:'Art. 22 Abs. 3 MÜ'},qual:null,
+  pr:'Gefährdungshaftung für Zerstörung, Verlust oder Beschädigung während der Luftbeförderung (Art. 18 MÜ); Ausnahmen u. a. Mangel des Gutes, mangelhafte Verpackung durch Dritte, Krieg, hoheitliches Handeln (Art. 18 Abs. 2).',
+  anz:'Beschädigung: innerhalb von 14 Tagen; Verspätung: innerhalb von 21 Tagen (Art. 31 MÜ)',verj:'Klagefrist 2 Jahre (Art. 35 MÜ)',
+  note:'Gewicht: nur das betroffene Packstück – außer der Schaden mindert den Wert weiterer Packstücke desselben Luftfrachtbriefs (Art. 22 Abs. 4 MÜ). Die Grenze gilt auch bei Vorsatz (unverbrüchlich).'},
+ {id:'see',g:'Seefracht',n:'HGB-Seefrachtrecht § 504 (Haager/Visby-Regeln) – Verfrachter',kg:2,pk:666.67,norm:'§ 504 Abs. 1 HGB',qual:'§ 507 HGB (nur eigenes Verschulden des Verfrachters)',
+  pr:'Haftung für vermutetes Verschulden von der Übernahme bis zur Ablieferung (§ 498 HGB); Ausschlüsse u. a. Gefahren der See, Krieg, Streik (§ 499); nautisches Verschulden und Feuer nur durch Vereinbarung (§ 512 Abs. 2).',
+  anz:'äußerlich erkennbar: spätestens bei Ablieferung; nicht erkennbar: innerhalb von 3 Tagen, Textform (§ 510 HGB)',verj:'1 Jahr ab Ablieferung (§ 605 HGB)',
+  note:'Container: Sind die Packstücke im Konnossement einzeln angegeben, zählt jedes Packstück; sonst zählt der Container als eine Einheit.'},
+ {id:'cim',g:'Bahn grenzüberschreitend',n:'CIM (COTIF) – internationaler Eisenbahnverkehr',kg:17,norm:'Art. 30 § 2 CIM',ko:'Art. 30 § 4 CIM',wd:'Art. 34 CIM',
+  lf:{x:4,norm:'Art. 33 § 1 CIM'},qual:'Art. 36 CIM',
+  pr:'Obhutshaftung (verschuldensunabhängig) von der Übernahme bis zur Ablieferung (Art. 23 CIM).',
+  anz:'nicht äußerlich erkennbare Schäden: Tatbestandsaufnahme innerhalb von 7 Tagen verlangen; Lieferfristüberschreitung: innerhalb von 60 Tagen geltend machen (Art. 47 CIM)',verj:'1 Jahr (Art. 48 CIM)'},
+ {id:'cmni',g:'Binnenschiff grenzüberschreitend',n:'CMNI (Budapester Übereinkommen) – Binnenschifffahrt',kg:2,pk:666.67,norm:'Art. 20 Abs. 1 CMNI',
+  lf:{x:1,norm:'Art. 20 Abs. 3 CMNI'},qual:'Art. 21 CMNI',
+  pr:'Haftung für vermutetes Verschulden von der Übernahme bis zur Ablieferung (Art. 16 CMNI).',
+  anz:'äußerlich erkennbar: bei Ablieferung; nicht erkennbar: innerhalb von 7 Tagen; Verspätung: innerhalb von 21 Tagen (Art. 23 CMNI)',verj:'1 Jahr (Art. 24 CMNI)',
+  note:'Container ohne Angabe der Packstücke: 1.500 SZR für den Container und 25.000 SZR für die Güter darin (Art. 20 Abs. 2 CMNI) – nicht im Rechner.'},
+ {id:'multi',g:'Multimodal',n:'§ 452 HGB – multimodaler Transport, Schadensort unbekannt',kg:8.33,norm:'§ 452 i. V. m. § 431 HGB',ko:'§ 432 HGB',lf:{x:3,norm:'§ 452 i. V. m. § 431 Abs. 3 HGB'},qual:'§ 435 HGB',
+  pr:'Wie HGB-Frachtrecht. Ist der Schadensort bekannt, gilt das Recht der Teilstrecke (§ 452a HGB) – dann die passende Rechtsgrundlage wählen (z. B. CMR, MÜ, Seefracht).',...HGBFR},
+ {id:'adspsee',g:'Multimodal',n:'ADSp 2017 – multimodal mit Seestrecke, Schadensort unbekannt (Ziff. 23.1.2)',kg:2,norm:'Ziff. 23.1.2 ADSp 2017',qual:'Ziff. 27 ADSp 2017',
+  pr:'Der Spediteur haftet als multimodaler Frachtführer; die ADSp 2017 begrenzen die Haftung bei unbekanntem Schadensort und Seestrecke auf 2 SZR/kg.',anz:'wie HGB-Frachtrecht (§ 438 HGB)',verj:'1 Jahr (§ 439 HGB)'}
+];
+const ART={g:'Güterschaden (Verlust oder Beschädigung)',lf:'Lieferfristüberschreitung (Verspätung)',vm:'sonstiger Vermögensschaden'};
+const grp=[...new Set(RG.map(r=>r.g))];
+$('#rg').innerHTML=grp.map(g=>`<optgroup label="${g}">${RG.filter(r=>r.g===g).map(r=>`<option value="${r.id}">${r.n}</option>`).join('')}</optgroup>`).join('');
+const cur=()=>RG.find(r=>r.id===$('#rg').value);
+function arts(){const r=cur(),a=$('#art').value;$('#art').innerHTML=Object.entries(ART).filter(([k])=>k==='g'||r[k]).map(([k,t])=>`<option value="${k}" ${k===a?'selected':''}>${t}</option>`).join('')}
+function haft(r,art,d){ // d:{kg,pk,sch,fr,k,kor,wd,ko,qual}
+ const W=[];let lim=0,way='';const K=d.k;
+ if(d.qual&&r.qual){return {lim:Infinity,ers:d.sch+(r.ko?d.ko:0),way:`Vorsatz/Leichtfertigkeit → keine Haftungsbegrenzung (${r.qual}). Ersatz in voller Höhe: ${eur(d.sch)}`,W}}
+ if(art==='g'){
+  const sk=r.kor?d.kor:r.kg;
+  const a=r2(d.kg*sk*K);way=`${f(d.kg,1)} kg × ${f(sk,2)} SZR/kg × ${f(K,4)} € = ${eur(a)} (${r.kor&&sk!==8.33?'§ 449 HGB':r.norm})`;lim=a;
+  if(r.pk){const b=r2(d.pk*r.pk*K);way+=`\n${f(d.pk,0)} Packstück(e) × ${f(r.pk,2)} SZR × ${f(K,4)} € = ${eur(b)}\n→ der höhere Betrag gilt: ${eur(Math.max(a,b))}`;lim=Math.max(a,b)}
+  if(r.fall){const cap=Math.max(1250000,r2(d.kg*2*K));if(lim>cap){way+=`\nBegrenzung je Schadenfall (Ziff. 23.1.3): 1,25 Mio. € oder 2 SZR/kg (höherer Betrag) = ${eur(cap)}`;lim=cap}else way+=`\nGrenze je Schadenfall 1,25 Mio. € (Ziff. 23.1.3) nicht erreicht`}
+  if(r.cap){if(lim>r.cap){way+=`\nhöchstens ${eur(r.cap)} je Schadenfall → ${eur(r.cap)}`;lim=r.cap}else way+=`\nhöchstens ${eur(r.cap)} je Schadenfall – nicht erreicht`}
+  if(r.wd&&d.wd>lim){way+=`\nWertangabe ${eur(d.wd)} (${r.wd}) → Haftung bis zum angegebenen Wert`;lim=d.wd}
+  if(r.kor&&(d.kor<2||d.kor>40))W.push('In AGB darf nur ein Wert zwischen 2 und 40 SZR/kg vereinbart werden (§ 449 Abs. 2 HGB). Abweichungen nur durch Individualvereinbarung.');
+ }else if(art==='lf'){
+  if(r.lf.kg){lim=r2(d.kg*r.lf.kg*K);way=`${f(d.kg,1)} kg × ${f(r.lf.kg,2)} SZR/kg × ${f(K,4)} € = ${eur(lim)} (${r.lf.norm})`;if(r.wd&&d.wd>lim){way+=`\nLieferwertangabe ${eur(d.wd)} → bis zum angegebenen Wert`;lim=d.wd}}
+  else{lim=r2(r.lf.x*d.fr);way=`${r.lf.x===1?'einfache':r.lf.x+'-fache'} Fracht: ${r.lf.x} × ${eur(d.fr)} = ${eur(lim)} (${r.lf.norm})`}
+  W.push('Ersetzt wird nur der nachgewiesene Verspätungsschaden (z. B. Produktionsausfall, Vertragsstrafe) bis zur Grenze.');
+ }else{
+  const v=r2(d.kg*r.kg*K);lim=r2(r.vm.x*v);way=`Betrag bei Verlust: ${f(d.kg,1)} kg × ${f(r.kg,2)} SZR × ${f(K,4)} € = ${eur(v)}\n× ${r.vm.x} = ${eur(lim)} (${r.vm.norm})`;
+  if(r.vm.cap&&lim>r.vm.cap){way+=`\nhöchstens ${eur(r.vm.cap)} je Schadenfall → ${eur(r.vm.cap)}`;lim=r.vm.cap}
+ }
+ const ers=r2(Math.min(d.sch,lim));const ko=r.ko&&art==='g'?d.ko:0;
+ way+=`\nSchaden ${eur(d.sch)} ${d.sch<=lim?'≤':'>'} Höchstbetrag ${eur(lim)} → Ersatz ${eur(ers)}`;
+ if(ko)way+=`\n+ Fracht/Zölle/Kosten ${eur(ko)} (${r.ko}) → insgesamt ${eur(ers+ko)}`;
+ return {lim,ers:r2(ers+ko),base:ers,way,W};
+}
+function data(){return {kg:V('kg'),pk:V('pk'),sch:V('sch'),fr:V('fr'),k:V('k')||1,kor:V('kor'),wd:V('wd'),ko:V('ko'),qual:$('#qual').checked}}
+function calc(){const r=cur(),art=$('#art').value,d=data();
+ const show=(id,on)=>$('#'+id).classList.toggle('hidden',!on);
+ show('fPk',!!r.pk&&art==='g');show('fFr',art==='lf'&&!r.lf?.kg);show('fKor',!!r.kor&&art==='g');show('fWd',!!r.wd&&art!=='vm');show('fKo',!!r.ko&&art==='g');
+ $('#rginfo').innerHTML=`<b>Haftungsprinzip:</b> ${r.pr}`;
+ const R=haft(r,art,d),unter=r2(d.sch-R.base);
+ $('#out').innerHTML=`<h2>Ergebnis</h2>
+ <div class="kpi"><div><b>${R.lim===Infinity?'unbegrenzt':eur(R.lim)}</b><span>Haftungshöchstbetrag</span></div><div><b>${eur(R.ers)}</b><span>Schadenersatz</span></div>
+ <div><b>${R.lim!==Infinity&&unter>0?eur(unter):'–'}</b><span>nicht gedeckt (Unterdeckung)</span></div></div>
+ <h2 style="margin-top:14px">Rechenweg</h2><div class="way">${R.way}</div>
+ ${R.W.map(w=>`<div class="warn">${w}</div>`).join('')}
+ ${r.note?`<div class="box blue">${r.note}</div>`:''}
+ ${d.qual&&!r.qual?'<div class="box">Beim Luftfrachtführer bleibt die Grenze von 26 SZR/kg auch bei Vorsatz bestehen (Art. 22 Abs. 5 MÜ gilt nicht für Güter).</div>':''}
+ <table style="margin-top:12px"><tr><th>Schadensanzeige</th><td>${r.anz}</td></tr><tr><th>Verjährung</th><td>${r.verj}</td></tr></table>
+ ${R.lim!==Infinity&&unter>0?'<div class="box">Tipp für die Kundenberatung: Die Haftung deckt den Warenwert nicht. Abhilfe: Transportversicherung (Güterversicherung) eindecken oder – wo möglich – eine Wertangabe bzw. höhere Haftung vereinbaren.</div>':''}`;}
+$('#rg').oninput=()=>{arts();calc()};$('#art').oninput=calc;['kg','pk','sch','fr','k','kor','wd','ko','qual'].forEach(i=>$('#'+i).oninput=calc);arts();calc();
+
+// Übersicht
+$('#ov').innerHTML=`<tr><th>Rechtsgrundlage</th><th>Güterschaden</th><th>Lieferfrist</th><th>Prinzip</th><th>Anzeige</th><th>Verjährung</th></tr>`+RG.map(r=>`<tr><td><b>${r.n}</b></td><td>${f(r.kg,2)} SZR/kg${r.pk?` oder ${f(r.pk,2)} SZR je Stück (höherer Betrag)`:''}${r.fall?'; max. 1,25 Mio. € je Schadenfall bzw. 2 SZR/kg':''}${r.cap?`; max. ${eur(r.cap)} je Schadenfall`:''}${r.kor?'; Korridor 2–40 SZR/kg (§ 449)':''}<br><small>${r.norm}</small></td><td>${r.lf?(r.lf.kg?r.lf.kg+' SZR/kg':(r.lf.x===1?'einfache':r.lf.x+'-fache')+' Fracht'):'–'}</td><td>${r.pr.split(';')[0].split('(')[0]}</td><td>${r.anz}</td><td>${r.verj}</td></tr>`).join('');
+
+// Übung
+let TK=null;
+function newTask(){const r=pick(RG.filter(x=>!['multi','adspsee','cmni'].includes(x.id)));
+ const kg=rnd(40,1800,10),pk=rnd(1,6),k=pick([1.19,1.20,1.21,1.18]),sch=rnd(20,600,5)*100;
+ const d={kg,pk,sch,fr:0,k,kor:8.33,wd:0,ko:0,qual:false};const R=haft(r,'g',d);TK={r,R,d};
+ const fall={hgb:`Ein Lkw der Robert-Franck-Spedition (Frachtführer, HGB, keine ADSp) fährt von Ludwigsburg nach Hamburg.`,adsp:`Beim Umschlag im Lager der Robert-Franck-Spedition (Speditionsvertrag nach ADSp 2017) fällt ein Stapler um.`,lager:`Im Lager der Robert-Franck-Logistik GmbH (verfügte Lagerung nach ADSp 2017) wird Ware durch einen Wasserrohrbruch zerstört.`,
+  cmr:`Ein Lkw fährt von Ludwigsburg nach Lyon (Frankreich).`,mue:`Eine Luftfrachtsendung FRA → BKK wird im Flugzeug beschädigt (keine Wertangabe, NVD).`,see:`Eine Sendung geht per Schiff Hamburg → Baltimore; das Konnossement nennt ${pk} Kiste(n). Beim Löschen fällt die Ladung vom Kran.`,cim:`Ein Güterwagen fährt von Marbach nach Wrocław (Polen).`}[r.id];
+ $('#task').innerHTML=`<div class="q">${fall}<br>Beschädigt: ${f(kg,0)} kg${r.pk?` (${pk} Packstück${pk>1?'e':''})`:''}, Schaden ${eur(sch)}. 1 SZR = ${f(k,2)} €.
+ <div class="ans">a) Rechtsgrundlage <select id="a0" style="max-width:420px">${RG.map(x=>`<option value="${x.id}">${x.n}</option>`).join('')}</select></div>
+ <div class="ans">b) Haftungshöchstbetrag (€) <input id="a1" inputmode="decimal"></div>
+ <div class="ans">c) Schadenersatz (€) <input id="a2" inputmode="decimal"></div></div>`;$('#fb').innerHTML='';}
+const pv=id=>{const e=$(id);return e.value.trim()!==''?parseFloat(e.value.replace(/\./g,'').replace(',','.')):NaN};
+$('#chk').onclick=()=>{const {r,R}=TK;const c=[[$('#a0').value===r.id,'Rechtsgrundlage'],[near(pv('#a1'),R.lim,0.02),'Höchstbetrag'],[near(pv('#a2'),R.ers,0.02),'Schadenersatz']];
+ $('#fb').innerHTML=c.map(([ok,t])=>`<div class="${ok?'okbox':'warn'}">${t}: ${ok?'richtig ✔':'noch nicht richtig'}</div>`).join('')};
+$('#sol').onclick=()=>{const {r,R}=TK;$('#fb').innerHTML=`<div class="way">${r.n}\n${R.way}</div>`};
+$('#new').onclick=newTask;newTask();
+</script>
+</body>
+</html>

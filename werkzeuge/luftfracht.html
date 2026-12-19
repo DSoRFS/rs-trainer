@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luftfracht-Rechner · RFS Spedition</title>
+<style>
+
+:root{--navy:#16324f;--navy2:#24527e;--acc:#e07a1f;--bg:#f3f5f8;--ink:#1d2733;--mut:#5d6b7a;--ok:#2e7d32;--bad:#c62828;--line:#d9e0e8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--navy);color:#fff;padding:14px 18px}
+header small{opacity:.8;display:block;font-size:.78rem}
+header h1{margin:4px 0 0;font-size:1.35rem}
+nav{display:flex;gap:6px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;overflow-x:auto}
+nav button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:20px;font-size:.95rem;cursor:pointer;white-space:nowrap;color:var(--ink)}
+nav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px;color:var(--navy)}
+.pos{display:grid;grid-template-columns:1.6fr .8fr .9fr .9fr .9fr auto;gap:8px;align-items:end;border-bottom:1px dashed var(--line);padding:8px 0}
+.pos label{font-size:.75rem;color:var(--mut);display:block}
+input,select{width:100%;font-size:1rem;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.custom{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.x{border:0;background:#fde8e8;color:var(--bad);border-radius:6px;padding:9px 12px;cursor:pointer;font-size:1rem}
+.btn{border:0;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:.95rem;cursor:pointer}
+.btn.sec{background:#e8eef5;color:var(--navy)}
+.grid2{display:grid;gap:12px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.pos{grid-template-columns:1fr 1fr}.pos .x{grid-column:span 2}}
+.big{font-size:2.2rem;font-weight:700;color:var(--navy)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi div{background:#f4f7fb;border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:1.3rem;color:var(--navy)}
+.kpi span{font-size:.8rem;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:#eef2f7}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{border-left:4px solid var(--acc);background:#fff7ef;padding:10px 12px;border-radius:6px;margin-top:10px;font-size:.92rem}
+.box.blue{border-color:var(--navy2);background:#eef4fb}
+.way{font-family:ui-monospace,Consolas,monospace;font-size:.9rem;background:#f7f9fb;border-radius:8px;padding:10px;white-space:pre-wrap}
+svg{width:100%;height:auto;display:block}
+.hidden{display:none}
+footer{text-align:center;color:var(--mut);font-size:.78rem;padding:20px}
+.fb{margin-top:8px}
+.row{display:grid;gap:8px;align-items:end;border-bottom:1px dashed var(--line);padding:8px 0}
+.row label,.fld label{font-size:.75rem;color:var(--mut);display:block}
+.r6{grid-template-columns:repeat(5,1fr) auto}
+.r5{grid-template-columns:1.6fr 1fr .8fr 1.4fr auto}
+@media(max-width:700px){.r6,.r5{grid-template-columns:1fr 1fr}.row .x{grid-column:span 2}}
+.flds{display:grid;gap:10px;align-items:end;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:.93rem}
+.chk input{width:auto;margin-top:3px}
+.tl td.dr{background:#e8f1fb}.tl td.pa{background:#e9f7ea}.tl td.ru{background:#f1ecf9}.tl td.ar{background:#fff4e5}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.78rem;background:#eef2f7;color:var(--navy)}
+.warn{border-left:4px solid var(--bad);background:#fdecec;padding:8px 12px;border-radius:6px;margin-top:8px;font-size:.92rem}
+.okbox{border-left:4px solid var(--ok);background:#eaf6eb;padding:8px 12px;border-radius:6px;margin-top:8px;font-size:.92rem}
+tr.sel td{background:#eaf6eb;font-weight:600}
+.num{text-align:right;white-space:nowrap}
+.q{background:#f7f9fb;border-radius:10px;padding:12px;margin:10px 0}
+.q .ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.q .ans input{max-width:180px}
+.bar{display:flex;height:26px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin-top:10px}
+.bar div{height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+
+</style>
+</head>
+<body>
+<header>
+  <small>Robert-Franck-Schule · Kaufmann/Kauffrau für Spedition und Logistikdienstleistung · LF 5 · 2. AJ · Einheit 2-19-3</small>
+  <h1>Luftfracht-Rechner (TACT)</h1>
+</header>
+<nav>
+  <button data-v="calc" class="on">Rechner</button>
+  <button data-v="train">Übungsmodus</button>
+  <button data-v="info">So wird gerechnet</button>
+</nav>
+<main>
+
+<section id="v-calc">
+ <div class="card">
+  <h2>1 Sendung</h2>
+  <div id="pos"></div>
+  <p><button class="btn sec" id="add">+ Position</button></p>
+ </div>
+ <div class="grid2">
+  <div class="card">
+   <h2>2 Tarif (TACT-Auszug, EUR)</h2>
+   <div class="flds" id="tarif"></div>
+   <p class="small" style="font-size:.8rem;color:var(--mut)">Leeres Feld = Gewichtsstufe gibt es im Tarif nicht. Voreingestellt: Beispielwerte FRA → BKK (Unterricht, Stand 10/2026) – für Aufgaben die Werte aus dem Tarifauszug der Aufgabe eintragen.</p>
+   <p><button class="btn sec" id="clrT">Tarif leeren</button> <button class="btn sec" id="exT">Beispieltarif</button></p>
+  </div>
+  <div class="card">
+   <h2>3 Nebengebühren</h2>
+   <div class="flds">
+    <div class="fld"><label>Fuel Surcharge (€/kg)</label><input id="fsc" type="number" step="any" value="0.85"></div>
+    <div class="fld"><label>berechnet auf</label><select id="fscB"><option value="a">tatsächliches Gewicht</option><option value="c">frachtpflichtiges Gewicht</option></select></div>
+    <div class="fld"><label>Security Surcharge (€/kg)</label><input id="ssc" type="number" step="any" value="0.15"></div>
+    <div class="fld"><label>berechnet auf</label><select id="sscB"><option value="a">tatsächliches Gewicht</option><option value="c" selected>frachtpflichtiges Gewicht</option></select></div>
+    <div class="fld"><label>AWB-Gebühr (€)</label><input id="awb" type="number" step="any" value="20"></div>
+    <div class="fld"><label>sonstige Kosten (€)</label><input id="son" type="number" step="any" value="0"></div>
+   </div>
+  </div>
+ </div>
+ <div class="card" id="out"></div>
+</section>
+
+<section id="v-train" class="hidden">
+ <div class="card">
+  <h2>Übungsmodus</h2>
+  <p>Berechnen Sie die Aufgabe selbst und prüfen Sie dann Ihr Ergebnis. Beträge in € mit zwei Nachkommastellen, Gewichte in kg mit einer Nachkommastelle.</p>
+  <div id="task"></div>
+  <p><button class="btn" id="chk">Prüfen</button> <button class="btn sec" id="sol">Lösung zeigen</button> <button class="btn sec" id="new">Neue Aufgabe</button></p>
+  <div id="fb"></div>
+ </div>
+</section>
+
+<section id="v-info" class="hidden">
+ <div class="card">
+  <h2>So wird die Luftfracht berechnet</h2>
+  <table>
+   <tr><th>Schritt</th><th>Regel</th></tr>
+   <tr><td>1 Tatsächliches Gewicht</td><td>Bruttogewicht aller Packstücke addieren und auf das nächste halbe kg <b>aufrunden</b>.</td></tr>
+   <tr><td>2 Volumengewicht</td><td>L × B × H in cm aller Packstücke addieren, durch <b>6.000</b> teilen (1 m³ = 166,67 kg) und auf das nächste halbe kg aufrunden.</td></tr>
+   <tr><td>3 Frachtpflichtiges Gewicht</td><td>Der <b>höhere</b> Wert aus 1 und 2 (Sperrigkeitsregel).</td></tr>
+   <tr><td>4 Gewichtsstufe</td><td>Rate der Stufe ablesen, in die das Gewicht fällt: N (unter 45 kg), 45, 100, 300, 500, 1.000 kg …</td></tr>
+   <tr><td>5 Alternativrechnung</td><td>Mit dem Mindestgewicht der nächsthöheren Stufe(n) rechnen. Der <b>niedrigere</b> Betrag gilt.</td></tr>
+   <tr><td>6 Mindestfracht M</td><td>Die Fracht ist mindestens M.</td></tr>
+   <tr><td>7 Nebengebühren</td><td>Fuel und Security Surcharge je kg (Bezugsgewicht laut Tarif!), AWB-Gebühr pauschal.</td></tr>
+  </table>
+  <div class="box"><b>Break-even (Lohnt die nächste Stufe?)</b><br>Grenzgewicht = Mindestgewicht der höheren Stufe × Rate der höheren Stufe : Rate der aktuellen Stufe.<br>Beispiel: 100 kg × 8,95 € : 10,30 € = 86,89 kg → ab 87,0 kg ist die 100-kg-Rate günstiger.</div>
+  <div class="box blue"><b>Nicht im Rechner:</b> Spezialraten (SCR), Klassenraten (R = Zeitungen/Bücher, S = lebende Tiere/Wertfracht) und ULD-Raten. Die Spezialrate hat Vorrang, abgerechnet wird aber immer die günstigste anwendbare Rate (Einheit 2-19-3, Kapitel 4).</div>
+  <div class="box blue"><b>Haftung:</b> Luftfrachtführer nach Montrealer Übereinkommen Art. 22 Abs. 3: 26 SZR je kg (seit 28.12.2024) – siehe Werkzeug „Haftungsrechner“.</div>
+ </div>
+</section>
+</main>
+<footer>Lernwerkzeug für den Unterricht · Robert-Franck-Spedition GmbH &amp; Co. KG ist ein fiktives Modellunternehmen · Tarifwerte sind Beispielwerte · Es werden keine Daten gespeichert · So</footer>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const f=(n,d=2)=>(isFinite(n)?n:0).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur=n=>f(n,2)+' €';
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const r3=n=>Math.round((n+Number.EPSILON)*1000)/1000;
+const val=el=>{const v=parseFloat(String(el.value).replace(',','.'));return isFinite(v)?v:0};
+const V=id=>val(document.getElementById(id));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rnd=(a,b,st=1)=>a+Math.floor(Math.random()*((b-a)/st+1))*st;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const near=(a,b,t=0.011)=>Math.abs(a-b)<=t;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$$('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+b.dataset.v));window.scrollTo(0,0)});
+
+const STUFEN=[['M','Mindestfracht M (€)'],['N','N – unter 45 kg (€/kg)'],['45','ab 45 kg (€/kg)'],['100','ab 100 kg (€/kg)'],['300','ab 300 kg (€/kg)'],['500','ab 500 kg (€/kg)'],['1000','ab 1.000 kg (€/kg)']];
+const EX={M:85,N:13.20,'45':10.30,'100':8.95,'300':7.60,'500':6.90,'1000':6.20};
+$('#tarif').innerHTML=STUFEN.map(([k,l])=>`<div class="fld"><label>${l}</label><input id="t${k}" type="number" step="any"></div>`).join('');
+function setT(o){STUFEN.forEach(([k])=>$('#t'+k).value=o[k]??'');calc()}
+$('#exT').onclick=()=>setT(EX);$('#clrT').onclick=()=>setT({});
+let P=[{n:2,l:70,b:50,h:40,kg:30},{n:1,l:60,b:40,h:40,kg:22}];
+function drawPos(){$('#pos').innerHTML=P.map((p,i)=>`<div class="row r6">
+ <div><label>Anzahl Packstücke</label><input data-i="${i}" data-k="n" type="number" min="1" value="${p.n}"></div>
+ <div><label>Länge (cm)</label><input data-i="${i}" data-k="l" type="number" step="any" value="${p.l}"></div>
+ <div><label>Breite (cm)</label><input data-i="${i}" data-k="b" type="number" step="any" value="${p.b}"></div>
+ <div><label>Höhe (cm)</label><input data-i="${i}" data-k="h" type="number" step="any" value="${p.h}"></div>
+ <div><label>Gewicht je Stück (kg)</label><input data-i="${i}" data-k="kg" type="number" step="any" value="${p.kg}"></div>
+ <button class="x" data-del="${i}" title="Position löschen">✕</button></div>`).join('');
+ $$('#pos input').forEach(e=>e.oninput=()=>{P[e.dataset.i][e.dataset.k]=val(e);calc()});
+ $$('#pos [data-del]').forEach(e=>e.onclick=()=>{P.splice(+e.dataset.del,1);if(!P.length)P.push({n:1,l:0,b:0,h:0,kg:0});drawPos();calc()});}
+$('#add').onclick=()=>{P.push({n:1,l:100,b:80,h:60,kg:50});drawPos();calc()};
+const up5=w=>Math.ceil(w*2-1e-9)/2;
+function tarifFrom(get){const t={M:get('M'),br:[]};[['N',0],['45',45],['100',100],['300',300],['500',500],['1000',1000]].forEach(([k,min])=>{const r=get(k);if(r>0)t.br.push({k,min,r})});return t}
+function luft(pos,T){
+ const vol=pos.reduce((s,p)=>s+p.n*p.l*p.b*p.h,0), act=pos.reduce((s,p)=>s+p.n*p.kg,0);
+ const actR=up5(act), volKg=vol/6000, volR=up5(volKg), cw=Math.max(actR,volR);
+ const br=T.br; let cur=null; br.forEach(b=>{if(cw>=b.min)cur=b}); if(!cur&&br.length)cur=br[0];
+ const alts=[];
+ br.forEach(b=>{if(b.min<(cur?cur.min:0))return;const w=Math.max(cw,b.min);alts.push({k:b.k,w,r:b.r,amt:r2(w*b.r)})});
+ let best=alts.reduce((a,b)=>!a||b.amt<a.amt?b:a,null);
+ let fr=best?best.amt:0, useM=false; if(T.M>0&&fr<T.M){fr=T.M;useM=true}
+ let be=null; if(cur){const nx=br.find(b=>b.min>cur.min);if(nx)be={k:nx.k,w:nx.min*nx.r/cur.r,cur,nx}}
+ return {vol,act,actR,volKg,volR,cw,cur,alts,best,fr,useM,be}
+}
+function calc(){
+ const T=tarifFrom(k=>V('t'+k)); const R=luft(P,T); const o=$('#out');
+ if(!T.br.length){o.innerHTML='<h2>Ergebnis</h2><p>Bitte Tarif eintragen.</p>';return}
+ const fscW=$('#fscB').value==='a'?R.act:R.cw, sscW=$('#sscB').value==='a'?R.act:R.cw;
+ const fsc=r2(V('fsc')*fscW), ssc=r2(V('ssc')*sscW), sum=r2(R.fr+fsc+ssc+V('awb')+V('son'));
+ const nm={N:'N (Normalrate)',M:'M'}; const lbl=k=>nm[k]||('Q '+k);
+ o.innerHTML=`<h2>Ergebnis</h2>
+ <div class="kpi">
+  <div><b>${f(R.act,1)} kg</b><span>tatsächliches Gewicht (aufgerundet ${f(R.actR,1)} kg)</span></div>
+  <div><b>${f(R.vol/1e6,3)} m³</b><span>Volumen</span></div>
+  <div><b>${f(R.volR,1)} kg</b><span>Volumengewicht (${f(R.volKg,3)} kg)</span></div>
+  <div><b>${f(R.cw,1)} kg</b><span>frachtpflichtiges Gewicht – nach ${R.volR>R.actR?'Volumen':'Gewicht'}</span></div>
+  <div><b>${eur(R.fr)}</b><span>Luftfracht</span></div>
+  <div><b>${eur(sum)}</b><span>Gesamtbetrag</span></div>
+ </div>
+ <h2 style="margin-top:14px">Rechenweg</h2>
+ <div class="way">${P.filter(p=>p.n).map(p=>`${p.n} × ${f(p.l,0)} × ${f(p.b,0)} × ${f(p.h,0)} cm = ${f(p.n*p.l*p.b*p.h,0)} cm³`).join('\n')}
+Summe ${f(R.vol,0)} cm³ : 6.000 = ${f(R.volKg,3)} kg → aufgerundet ${f(R.volR,1)} kg Volumengewicht
+tatsächliches Gewicht ${f(R.act,1)} kg → aufgerundet ${f(R.actR,1)} kg
+frachtpflichtig: ${f(R.cw,1)} kg (${R.volR>R.actR?'Volumengewicht > tatsächliches Gewicht → Abrechnung nach Volumen':'tatsächliches Gewicht ≥ Volumengewicht'})
+${R.alts.map(a=>`${lbl(a.k).padEnd(15)} ${f(a.w,1)} kg × ${f(a.r,2)} €/kg = ${eur(a.amt)}${a===R.best?'  ← günstigste Fracht':''}`).join('\n')}${R.useM?`\nFracht unter Mindestfracht → M = ${eur(R.fr)}`:''}
+Fuel Surcharge  ${f(fscW,1)} kg × ${f(V('fsc'),2)} € = ${eur(fsc)}
+Security Surch. ${f(sscW,1)} kg × ${f(V('ssc'),2)} € = ${eur(ssc)}
+AWB-Gebühr ${eur(V('awb'))}${V('son')?` · sonstige ${eur(V('son'))}`:''}
+Gesamt = ${eur(sum)}</div>
+ ${R.best&&R.cur&&R.best.k!==R.cur.k?`<div class="okbox"><b>Alternativrechnung lohnt sich:</b> Abgerechnet wird mit ${f(R.best.w,1)} kg in der Stufe ${lbl(R.best.k)} – das ist billiger als ${f(R.cw,1)} kg in der Stufe ${lbl(R.cur.k)}. Im AWB steht als Chargeable Weight ${f(R.best.w,1)} kg.</div>`:''}
+ ${R.be?`<div class="box">Break-even: ${f(R.be.nx.min,0)} kg × ${f(R.be.nx.r,2)} € : ${f(R.be.cur.r,2)} € = ${f(R.be.w,2)} kg → ab ${f(up5(R.be.w+1e-9),1)} kg rechnet man besser mit der Stufe ${lbl(R.be.nx.k)}.</div>`:''}
+ <div class="box blue">Stolperstein: Fuel- und Security Surcharge werden oft auf <b>unterschiedliche</b> Gewichte berechnet (tatsächliches oder frachtpflichtiges Gewicht) – im Tarifauszug nachlesen.</div>`;
+}
+['fsc','fscB','ssc','sscB','awb','son'].forEach(i=>$('#'+i).oninput=calc);
+STUFEN.forEach(([k])=>$('#t'+k).oninput=calc);
+drawPos();setT(EX);
+
+// ---------- Übung
+let TK=null;
+function newTask(){
+ const n=rnd(1,3),pos=[];for(let i=0;i<n;i++)pos.push({n:rnd(1,4),l:rnd(30,120,5),b:rnd(30,100,5),h:rnd(20,100,5),kg:rnd(8,90)+pick([0,0.5])});
+ const T=tarifFrom(k=>EX[k]); const R=luft(pos,T); TK={pos,R};
+ $('#task').innerHTML=`<div class="q"><b>Sendung FRA → BKK</b> (Tarif: M ${eur(EX.M)} · N ${f(EX.N)} · 45: ${f(EX['45'])} · 100: ${f(EX['100'])} · 300: ${f(EX['300'])} · 500: ${f(EX['500'])} · 1.000: ${f(EX['1000'])} €/kg)
+ <ul>${pos.map(p=>`<li>${p.n} Packstück${p.n>1?'e':''} je ${p.l} × ${p.b} × ${p.h} cm, je ${f(p.kg,1)} kg</li>`).join('')}</ul>
+ <div class="ans">a) Volumengewicht (kg) <input id="a1" inputmode="decimal"></div>
+ <div class="ans">b) frachtpflichtiges Gewicht (kg) <input id="a2" inputmode="decimal"></div>
+ <div class="ans">c) Luftfracht (€) nach Alternativrechnung <input id="a3" inputmode="decimal"></div></div>`;$('#fb').innerHTML='';}
+const pv=id=>{const e=$(id);return e&&e.value.trim()!==''?parseFloat(e.value.replace(/\./g,'').replace(',','.')):NaN};
+$('#chk').onclick=()=>{const R=TK.R,c=[[pv('#a1'),R.volR,'Volumengewicht'],[pv('#a2'),R.cw,'frachtpflichtiges Gewicht'],[pv('#a3'),R.fr,'Luftfracht']];
+ $('#fb').innerHTML=c.map(([a,s,t])=>`<div class="${near(a,s,0.051)?'okbox':'warn'}">${t}: ${isNaN(a)?'keine Eingabe':near(a,s,0.051)?'richtig ✔':'noch nicht richtig'}</div>`).join('')};
+$('#sol').onclick=()=>{const R=TK.R;$('#fb').innerHTML=`<div class="way">Volumen ${f(R.vol,0)} cm³ : 6.000 = ${f(R.volKg,3)} → ${f(R.volR,1)} kg
+tatsächlich ${f(R.act,1)} kg → ${f(R.actR,1)} kg
+frachtpflichtig ${f(R.cw,1)} kg
+${R.alts.map(a=>`${a.k}: ${f(a.w,1)} kg × ${f(a.r,2)} = ${eur(a.amt)}`).join('\n')}
+→ Luftfracht ${eur(R.fr)}${R.useM?' (Mindestfracht)':''}</div>`};
+$('#new').onclick=newTask;newTask();
+</script>
+</body>
+</html>

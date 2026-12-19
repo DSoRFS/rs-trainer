@@ -222,6 +222,7 @@ ul.tight{margin:4px 0;padding-left:20px}
     <ul class="tight">
       <li>Planenauflieger 13,60 × 2,48 × 2,70 m · 33 EUR-Paletten · Nutzlast ca. 24 t (Stammdatenblatt Abschnitt 6). Für Lademeter und Ladeplan gilt die <b>Rechenbreite 2,40 m</b> (Projektanweisung Abschnitt 1a) – die Innenbreite 2,48 m ist dafür nicht maßgeblich.</li>
       <li>Lademeter: EUR-Paletten (1,20 × 0,80 m) Anzahl ÷ 2,5 · Industriepaletten (1,20 × 1,00 m) Anzahl ÷ 2 · stapelbare Paletten vorher halbieren (aufrunden). Die Flächenformel gilt <b>nur</b> für diese beiden.</li>
+      <li><b>Unvollständige Reihen:</b> Die Schnellregel gilt nur, wenn alle Stellplätze belegt sind. Bleibt ein Platz frei, zählt die Reihe voll: 3 Industriepaletten = 2,00 LDM (nicht 1,50), 1 EUR-Palette = 0,80 LDM (quer). Steht im freien Platz neben einer Industriepalette eine EUR-Palette quer, teilen sie sich die Reihe (1,00 m). Ab 2 EUR-Paletten geht die Schnellregel immer auf (Reihen längs und quer kombinieren).</li>
       <li>Alle anderen Güter (Gitterboxen, Kisten, Einwegpaletten, Maschinen): <b>Ladeplan</b> zeichnen und belegte Ladelänge ablesen. Restbreite, die nicht genutzt werden kann, zählt voll (Kiste 2,20 × 1,00 m quer = 1,00 LDM, nicht 0,92). Wird die Restbreite mit anderer Ladung belegt, teilen sich die Güter die Ladelänge (Einwegpalette 1,60 × 1,00 m quer + EUR-Palette längs = 1,20 LDM).</li>
       <li>1 Lademeter = 1.500 kg; frachtpflichtig ist der höhere Wert aus tatsächlichem Gewicht und Lademetergewicht</li>
       <li>Entladereihenfolge: Was zuerst entladen wird, steht hinten an der Hecktür (Last-in-first-out)</li>
@@ -240,7 +241,7 @@ ul.tight{margin:4px 0;padding-left:20px}
   </div>
 </section>
 </main>
-<footer>Robert-Franck-Schule · Robert-Franck-Spedition GmbH &amp; Co. KG (fiktives Stammunternehmen) · Stand 20.11.2026 · So</footer>
+<footer>Robert-Franck-Schule · Robert-Franck-Spedition GmbH &amp; Co. KG (fiktives Stammunternehmen) · Stand 18.12.2026 · So</footer>
 
 <script>
 "use strict";
@@ -537,7 +538,9 @@ const LMs=[
 let lm=LMs[0],items=[],curShip=0,selItem=null,lChecked=false,uid=1;
 
 function shipCount(i){return items.filter(it=>it.ship===i).reduce((a,it)=>a+it.stack,0)}
-function ldmStd(s){const pos=s.stack?Math.ceil(s.n/2):s.n;if(isStd(s))return s.type==='EP'?pos/2.5:pos/2;const d=dims(s,'auto');const k=Math.max(1,Math.floor((TW+0.01)/d.w));return Math.ceil(pos/k)*d.l/100}
+function epLen(e){return e<=0?0:(e===1?0.8:e/2.5)}
+function stdTotal(arr){let E=0,I=0;arr.forEach(s=>{const pos=s.stack?Math.ceil(s.n/2):s.n;if(s.type==='EP')E+=pos;else I+=pos});let l=Math.floor(I/2);if(I%2){l+=1;if(E>0)E-=1}return l+epLen(E)}
+function ldmStd(s){const pos=s.stack?Math.ceil(s.n/2):s.n;if(isStd(s))return s.type==='EP'?epLen(pos):Math.ceil(pos/2);const d=dims(s,'auto');const k=Math.max(1,Math.floor((TW+0.01)/d.w));return Math.ceil(pos/k)*d.l/100}
 function overl(a,b){return a.x<b.x+b.l&&b.x<a.x+a.l&&a.y<b.y+b.w&&b.y<a.y+a.w}
 function free(r,ignore){if(r.x<0||r.y<0||r.x+r.l>TL+0.01||r.y+r.w>TW+0.01)return false;return !items.some(it=>it!==ignore&&overl(r,it))}
 function dims(s,ori){if(typeof s==='string')s={type:s};const p=sdim(s);const L=Math.max(p.l,p.w),B=Math.min(p.l,p.w);
@@ -607,7 +610,7 @@ function renderLAll(){
   $('#lSvgWrap').innerHTML=g;
   bindSvg();
   const lim=M.kg?limitAt(M.cog):PAY;
-  const allStd=lm.ships.every(isStd);const totLdm=allStd?lm.ships.reduce((a,s)=>a+ldmStd(s),0):M.used;
+  const allStd=lm.ships.every(isStd);const totLdm=allStd?stdTotal(lm.ships):M.used;
   $('#lKpi').innerHTML=`<div><span>Ladefläche belegt</span><b>${de(M.used)} m</b><span>von 13,60 m</span></div>
    <div><span>${allStd?'Lademeter nach Rechenstandard (Auftrag)':'Lademeter laut Ladeplan (Sondermaße)'}</span><b>${de(totLdm)} LDM</b>${allStd?'':'<span>= belegte Ladelänge; Restbreite zählt voll</span>'}</div>
    <div><span>Gewicht geladen</span><b class="${M.kg>PAY?'bad':''}">${de(M.kg/1000,2)} t</b><span>Nutzlast 24,00 t</span></div>

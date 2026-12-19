@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planungsrechner Lenk- und Ruhezeiten · RFS Spedition</title>
+<style>
+
+:root{--navy:#16324f;--navy2:#24527e;--acc:#e07a1f;--bg:#f3f5f8;--ink:#1d2733;--mut:#5d6b7a;--ok:#2e7d32;--bad:#c62828;--line:#d9e0e8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--navy);color:#fff;padding:14px 18px}
+header small{opacity:.8;display:block;font-size:.78rem}
+header h1{margin:4px 0 0;font-size:1.35rem}
+nav{display:flex;gap:6px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;overflow-x:auto}
+nav button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:20px;font-size:.95rem;cursor:pointer;white-space:nowrap;color:var(--ink)}
+nav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px;color:var(--navy)}
+.pos{display:grid;grid-template-columns:1.6fr .8fr .9fr .9fr .9fr auto;gap:8px;align-items:end;border-bottom:1px dashed var(--line);padding:8px 0}
+.pos label{font-size:.75rem;color:var(--mut);display:block}
+input,select{width:100%;font-size:1rem;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.custom{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.x{border:0;background:#fde8e8;color:var(--bad);border-radius:6px;padding:9px 12px;cursor:pointer;font-size:1rem}
+.btn{border:0;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:.95rem;cursor:pointer}
+.btn.sec{background:#e8eef5;color:var(--navy)}
+.grid2{display:grid;gap:12px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.pos{grid-template-columns:1fr 1fr}.pos .x{grid-column:span 2}}
+.big{font-size:2.2rem;font-weight:700;color:var(--navy)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi div{background:#f4f7fb;border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:1.3rem;color:var(--navy)}
+.kpi span{font-size:.8rem;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:#eef2f7}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{border-left:4px solid var(--acc);background:#fff7ef;padding:10px 12px;border-radius:6px;margin-top:10px;font-size:.92rem}
+.box.blue{border-color:var(--navy2);background:#eef4fb}
+.way{font-family:ui-monospace,Consolas,monospace;font-size:.9rem;background:#f7f9fb;border-radius:8px;padding:10px;white-space:pre-wrap}
+svg{width:100%;height:auto;display:block}
+.hidden{display:none}
+footer{text-align:center;color:var(--mut);font-size:.78rem;padding:20px}
+.fb{margin-top:8px}
+.row{display:grid;gap:8px;align-items:end;border-bottom:1px dashed var(--line);padding:8px 0}
+.row label,.fld label{font-size:.75rem;color:var(--mut);display:block}
+.r6{grid-template-columns:repeat(5,1fr) auto}
+.r5{grid-template-columns:1.6fr 1fr .8fr 1.4fr auto}
+@media(max-width:700px){.r6,.r5{grid-template-columns:1fr 1fr}.row .x{grid-column:span 2}}
+.flds{display:grid;gap:10px;align-items:end;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:.93rem}
+.chk input{width:auto;margin-top:3px}
+.tl td.dr{background:#e8f1fb}.tl td.pa{background:#e9f7ea}.tl td.ru{background:#f1ecf9}.tl td.ar{background:#fff4e5}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.78rem;background:#eef2f7;color:var(--navy)}
+.warn{border-left:4px solid var(--bad);background:#fdecec;padding:8px 12px;border-radius:6px;margin-top:8px;font-size:.92rem}
+.okbox{border-left:4px solid var(--ok);background:#eaf6eb;padding:8px 12px;border-radius:6px;margin-top:8px;font-size:.92rem}
+tr.sel td{background:#eaf6eb;font-weight:600}
+.num{text-align:right;white-space:nowrap}
+.q{background:#f7f9fb;border-radius:10px;padding:12px;margin:10px 0}
+.q .ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.q .ans input{max-width:180px}
+.bar{display:flex;height:26px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin-top:10px}
+.bar div{height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+
+.st{grid-template-columns:1.6fr 1fr auto}.st.fahrt{grid-template-columns:1.6fr 1fr 1fr auto}@media(max-width:700px){.st,.st.fahrt{grid-template-columns:1fr 1fr}.st>div:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+  <small>Robert-Franck-Schule · Kaufmann/Kauffrau für Spedition und Logistikdienstleistung · LF 2/3 · 1. AJ · Einheit 1-06-1</small>
+  <h1>Planungsrechner Lenk- und Ruhezeiten</h1>
+</header>
+<nav>
+  <button data-v="calc" class="on">Tourenplaner</button>
+  <button data-v="week">Wochencheck</button>
+  <button data-v="train">Übungsmodus</button>
+  <button data-v="info">Regeln</button>
+</nav>
+<main>
+
+<section id="v-calc">
+ <div class="card">
+  <h2>1 Tour</h2>
+  <div class="flds">
+   <div class="fld"><label>Arbeitsbeginn (Datum)</label><input id="d0" type="date"></div>
+   <div class="fld"><label>Arbeitsbeginn (Uhrzeit)</label><input id="t0" type="time" value="05:00"></div>
+   <div class="fld"><label>gewünschte Ankunft am Ziel (optional)</label><input id="soll" type="time" value="16:00"></div>
+  </div>
+  <h2 style="margin-top:14px">Ablauf</h2>
+  <div id="steps"></div>
+  <p><button class="btn sec" data-add="fahrt">+ Fahrt</button> <button class="btn sec" data-add="arbeit">+ Laden/Entladen/andere Arbeit</button> <button class="btn sec" data-add="pause">+ Pause</button> <button class="btn sec" id="ex">Beispiel: Remseck → Bremen</button></p>
+ </div>
+ <div class="card">
+  <h2>2 Vorgaben</h2>
+  <label class="chk"><input type="checkbox" id="ext"> <span>Tägliche Lenkzeit auf <b>10 h</b> verlängern (höchstens 2 × pro Woche) – noch verfügbar: <select id="extN" style="width:auto;display:inline-block;padding:2px"><option>1</option><option selected>2</option></select></span></label>
+  <label class="chk"><input type="checkbox" id="red"> <span><b>Reduzierte</b> tägliche Ruhezeit 9 h nutzen (höchstens 3 × zwischen zwei Wochenruhezeiten) – noch verfügbar: <select id="redN" style="width:auto;display:inline-block;padding:2px"><option>1</option><option>2</option><option selected>3</option></select></span></label>
+  <label class="chk"><input type="checkbox" id="arbzg"> <span>Zusätzlich <b>§ 4 ArbZG</b> einplanen: nach spätestens 6 h Arbeit (Lenken + andere Arbeit) eine Pause</span></label>
+  <label class="chk"><input type="checkbox" id="sonn" checked> <span><b>Sonntagsfahrverbot</b> (§ 30 StVO, Lkw über 7,5 t: So 0–22 Uhr) prüfen</span></label>
+ </div>
+ <div class="card" id="out"></div>
+</section>
+
+<section id="v-week" class="hidden">
+ <div class="card">
+  <h2>Wochen- und Doppelwochencheck</h2>
+  <p>Lenkzeiten als Stunden mit Dezimalstellen (z. B. 9,5 = 9:30 h) oder als h:mm (9:30).</p>
+  <div class="flds">
+   <div class="fld"><label>Lenkzeit Vorwoche (h)</label><input id="wv" value="52"></div>
+  </div>
+  <div class="flds" id="wdays" style="margin-top:8px"></div>
+  <div id="wout" style="margin-top:12px"></div>
+ </div>
+</section>
+
+<section id="v-train" class="hidden">
+ <div class="card">
+  <h2>Übungsmodus</h2>
+  <p>Planen Sie die Tour nach der VO (EG) 561/2006 (ohne ArbZG). Pausen immer 45 Minuten am Stück.</p>
+  <div id="task"></div>
+  <p><button class="btn" id="chk">Prüfen</button> <button class="btn sec" id="sol">Lösung zeigen</button> <button class="btn sec" id="new">Neue Aufgabe</button></p>
+  <div id="fb"></div>
+ </div>
+</section>
+
+<section id="v-info" class="hidden">
+ <div class="card">
+  <h2>Die Regeln (VO (EG) Nr. 561/2006, geändert durch VO (EU) 2020/1054)</h2>
+  <table>
+   <tr><th>Thema</th><th>Regel</th><th>Ausnahme / Stolperstein</th></tr>
+   <tr><td>Fahrtunterbrechung (Art. 7)</td><td>nach spätestens 4,5 h Lenkzeit 45 Min.</td><td>teilbar: erst mindestens 15, dann mindestens 30 Min. (nicht 30 + 15). Be- und Entladen ist <b>keine</b> Pause.</td></tr>
+   <tr><td>Tageslenkzeit (Art. 6)</td><td>höchstens 9 h</td><td>2 × pro Woche 10 h</td></tr>
+   <tr><td>Wochenlenkzeit</td><td>höchstens 56 h</td><td>Doppelwoche höchstens 90 h</td></tr>
+   <tr><td>Tägliche Ruhezeit (Art. 8)</td><td>11 h, innerhalb von 24 h nach Ende der letzten Ruhezeit → Schichtzeit höchstens 13 h</td><td>reduziert 9 h (3 × zwischen zwei Wochenruhezeiten) → Schichtzeit 15 h; aufgeteilt 3 h + 9 h</td></tr>
+   <tr><td>Wöchentliche Ruhezeit</td><td>45 h, spätestens nach 6 × 24 h</td><td>reduziert 24 h mit Ausgleich; regelmäßige Wochenruhe nicht im Lkw; Rückkehr spätestens nach 4 Wochen</td></tr>
+   <tr><td>Arbeitszeit (§§ 3, 4, 21a ArbZG)</td><td>Pause 30 Min. bei mehr als 6 h, 45 Min. bei mehr als 9 h Arbeit; nicht länger als 6 h ohne Pause</td><td>werktäglich bis 10 h; Woche bis 60 h (Ø 48 h)</td></tr>
+   <tr><td>Sonntagsfahrverbot (§ 30 StVO)</td><td>Lkw über 7,5 t zGM und Lkw mit Anhänger: sonn- und feiertags 0–22 Uhr</td><td>Ausnahmen u. a. KV-Vor-/Nachlauf bis 200 km, frische Lebensmittel; Feiertage prüft der Rechner nicht</td></tr>
+  </table>
+  <div class="box"><b>Rechnen mit Zeit:</b> Fahrzeit = km : km/h. 0,25 h = 15 Min. · 0,5 h = 30 Min. · 0,75 h = 45 Min. · 0,1 h = 6 Min. Der Rechner rundet die Fahrzeit auf volle Minuten.</div>
+  <div class="box blue"><b>So plant der Rechner:</b> Er fährt so lange, bis eine Grenze erreicht ist (4,5 h ohne Pause, Tageslenkzeit, Schichtzeit 13 h bzw. 15 h), und plant dann die vorgeschriebene Pause oder Ruhezeit ein. Verkehr, Stau und Wartezeiten an der Rampe sind nicht enthalten – in der Praxis Puffer einplanen.</div>
+ </div>
+</section>
+</main>
+<footer>Lernwerkzeug für den Unterricht · Robert-Franck-Spedition GmbH &amp; Co. KG ist ein fiktives Modellunternehmen · Keine Rechtsberatung – maßgeblich sind die geltenden Vorschriften · Es werden keine Daten gespeichert · So</footer>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const f=(n,d=2)=>(isFinite(n)?n:0).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur=n=>f(n,2)+' €';
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const r3=n=>Math.round((n+Number.EPSILON)*1000)/1000;
+const val=el=>{const v=parseFloat(String(el.value).replace(',','.'));return isFinite(v)?v:0};
+const V=id=>val(document.getElementById(id));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rnd=(a,b,st=1)=>a+Math.floor(Math.random()*((b-a)/st+1))*st;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const near=(a,b,t=0.011)=>Math.abs(a-b)<=t;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$$('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+b.dataset.v));window.scrollTo(0,0)});
+
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const hm=m=>{m=Math.round(m);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+const clock=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+const dlabel=d=>WD[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'. '+clock(d);
+let S=[];
+const EXS=[{k:'arbeit',t:'Beladen',min:60},{k:'fahrt',t:'Fahrt Remseck → Bremen',km:641,v:70},{k:'arbeit',t:'Entladen',min:60}];
+function drawS(){$('#steps').innerHTML=S.map((s,i)=>`<div class="row st ${s.k}">
+ <div><label>${s.k==='fahrt'?'Fahrt':s.k==='arbeit'?'andere Arbeit':'Pause (frei verfügbar)'}</label><input data-i="${i}" data-k="t" value="${esc(s.t)}"></div>
+ ${s.k==='fahrt'?`<div><label>Strecke (km)</label><input data-i="${i}" data-k="km" type="number" step="any" value="${s.km}"></div><div><label>Ø km/h</label><input data-i="${i}" data-k="v" type="number" step="any" value="${s.v}"></div>`:
+ `<div><label>Dauer (Min.)</label><input data-i="${i}" data-k="min" type="number" step="5" value="${s.min}"></div>`}
+ <button class="x" data-del="${i}">✕</button></div>`).join('');
+ $$('#steps input').forEach(e=>e.oninput=()=>{const s=S[e.dataset.i];s[e.dataset.k]=e.dataset.k==='t'?e.value:val(e);calc()});
+ $$('#steps [data-del]').forEach(e=>e.onclick=()=>{S.splice(+e.dataset.del,1);drawS();calc()});}
+$$('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;S.push(k==='fahrt'?{k,t:'Fahrt',km:200,v:65}:k==='arbeit'?{k,t:'Entladen',min:45}:{k,t:'Pause',min:45});drawS();calc()});
+$('#ex').onclick=()=>{S=EXS.map(o=>({...o}));$('#t0').value='05:00';$('#soll').value='16:00';drawS();calc()};
+
+function plan(steps,start,opt){
+ const E=[],W=[];let t=start.getTime();const M=60000;
+ let dSince=0,part15=false,day=0,wSince=0,shiftStart=t,extLeft=opt.ext?opt.extN:0,redLeft=opt.red?opt.redN:0,nRed=0,nExt=0;
+ let shiftWork=0,shiftBreak=0,lastDriveEnd=null,sunday=[],arbW=false;
+ const restLen=()=>redLeft>0?540:660, shiftMax=()=>1440-restLen(), dayMax=()=>extLeft>0?600:540;
+ const push=(k,len,txt)=>{const a=new Date(t);t+=len*M;E.push({k,a,b:new Date(t),len,txt,dSince,day})};
+ function brk(len,txt){push('pa',len,txt);shiftBreak+=len;
+  if(len>=45){dSince=0;part15=false}else if(part15&&len>=30){dSince=0;part15=false}else if(len>=15)part15=true;
+  if(len>=15)wSince=0;}
+ function rest(){const L=restLen();if(L===540){redLeft--;nRed++}
+  if(day>540){extLeft--;nExt++}
+  push('ru',L,L===540?'reduzierte tägliche Ruhezeit (9 h)':'tägliche Ruhezeit (11 h)');
+  dSince=0;part15=false;day=0;wSince=0;shiftStart=t;shiftWork=0;shiftBreak=0;}
+ const shiftLeft=()=>shiftStart+shiftMax()*M-t;
+ for(const s of steps){
+  if(s.k==='pause'){const L=Math.round(s.min||0);if(L>=restLen()){push('ru',L,s.t+' (als Ruhezeit)');dSince=0;part15=false;day=0;wSince=0;shiftStart=t;shiftWork=0;shiftBreak=0}else if(L>0)brk(L,s.t);continue}
+  if(s.k==='arbeit'){const L=Math.round(s.min||0);if(!L)continue;
+   if(shiftLeft()<L*M)rest();
+   if(opt.arbzg&&wSince>0&&wSince+L>360)brk(45,'Pause (§ 4 ArbZG)');
+   push('ar',L,s.t);wSince+=L;if(wSince>360)arbW=true;shiftWork+=L;continue}
+  let R=Math.round((s.km||0)/(s.v||1)*60),g=0;
+  while(R>0&&g++<200){
+   if(day>=dayMax()||shiftLeft()<=0){rest();continue}
+   if(dSince>=270){brk(45,'Fahrtunterbrechung (Art. 7)');continue}
+   if(opt.arbzg&&wSince>=360){brk(45,'Pause (§ 4 ArbZG)');continue}
+   let c=Math.min(R,270-dSince,dayMax()-day,Math.floor(shiftLeft()/M));
+   if(opt.arbzg)c=Math.min(c,360-wSince);
+   if(c<=0){rest();continue}
+   const a=new Date(t),b=new Date(t+c*M);
+   if(opt.sonn){for(let x=a.getTime();x<b.getTime();x+=15*M){const d=new Date(x);if(d.getDay()===0&&d.getHours()<22){sunday.push(d);break}}}
+   push('dr',c,s.t);R-=c;dSince+=c;day+=c;wSince+=c;E[E.length-1].dSince=dSince;E[E.length-1].day=day;if(wSince>360)arbW=true;shiftWork+=c;lastDriveEnd=new Date(t);
+  }
+ }
+ if(day>540){nExt++}
+ if(!opt.arbzg&&arbW)W.push('Hinweis § 4 ArbZG: Der Fahrer arbeitet mehr als 6 h ohne Pause (Lenken + andere Arbeit). Nach der VO 561/2006 ist das zulässig, nach dem Arbeitszeitgesetz nicht – Häkchen „§ 4 ArbZG einplanen“ setzen.');
+ if(sunday.length)W.push('Sonntagsfahrverbot: Fahrt am Sonntag zwischen 0 und 22 Uhr geplant ('+dlabel(sunday[0])+'). Ausnahme prüfen oder Tour verschieben.');
+ if(opt.ext&&nExt>opt.extN)W.push('Mehr Tage mit 10 h Lenkzeit als verfügbar.');
+ const drive=E.filter(e=>e.k==='dr').reduce((s,e)=>s+e.len,0);
+ return {E,W,end:new Date(t),arr:lastDriveEnd,drive,nRed,nExt,rests:E.filter(e=>e.k==='ru').length,breaks:E.filter(e=>e.k==='pa').length};
+}
+function opts(){return {ext:$('#ext').checked,extN:+$('#extN').value,red:$('#red').checked,redN:+$('#redN').value,arbzg:$('#arbzg').checked,sonn:$('#sonn').checked}}
+function startDate(){const d=$('#d0').value,t=$('#t0').value||'00:00';const [y,m,dd]=d.split('-').map(Number);const [h,mi]=t.split(':').map(Number);return new Date(y,m-1,dd,h,mi)}
+function bar(E){const tot=E.reduce((s,e)=>s+e.len,0)||1,col={dr:'#4a86c5',pa:'#5bb36a',ru:'#8a6cc4',ar:'#e8a23a'};
+ return `<div class="bar">${E.map(e=>`<div title="${esc(e.txt)} ${hm(e.len)} h" style="width:${e.len/tot*100}%;background:${col[e.k]}"></div>`).join('')}</div>
+ <div class="legend"><span><i style="background:#4a86c5"></i>Lenken</span><span><i style="background:#e8a23a"></i>andere Arbeit</span><span><i style="background:#5bb36a"></i>Pause</span><span><i style="background:#8a6cc4"></i>Ruhezeit</span></div>`}
+function calc(){if(!$('#d0').value)return;const st=startDate(),o=opts(),R=plan(S,st,o);
+ let soll='';if($('#soll').value&&R.arr){const [h,m]=$('#soll').value.split(':').map(Number);const sd=new Date(st);sd.setHours(h,m,0,0);if(sd<st)sd.setDate(sd.getDate()+1);
+  const diff=(R.arr-sd)/60000;soll=diff<=0?`<div class="okbox">Ankunft ${dlabel(R.arr)} – ${hm(-diff)} h vor dem Wunschtermin ${dlabel(sd)}.</div>`:`<div class="warn">Ankunft ${dlabel(R.arr)} – <b>${hm(diff)} h nach</b> dem Wunschtermin ${dlabel(sd)}.</div>`}
+ let tip='';if(!o.ext&&R.rests>0){const R2=plan(S,st,{...o,ext:true,extN:2});if(R2.rests<R.rests&&R2.arr)tip=`<div class="box">Mit Lenkzeitverlängerung auf 10 h wäre die Ankunft am ${dlabel(R2.arr)} möglich (ohne tägliche Ruhezeit unterwegs). Das geht höchstens 2 × pro Woche.</div>`}
+ $('#out').innerHTML=`<h2>Tourenplan</h2>
+ <div class="kpi"><div><b>${R.arr?dlabel(R.arr):'–'}</b><span>Ankunft am Ziel (Ende der letzten Fahrt)</span></div><div><b>${dlabel(R.end)}</b><span>Ende der Tour</span></div>
+ <div><b>${hm(R.drive)} h</b><span>Lenkzeit gesamt</span></div><div><b>${R.breaks}</b><span>Pausen</span></div><div><b>${R.rests}</b><span>tägliche Ruhezeiten</span></div></div>
+ ${soll}${R.W.map(w=>`<div class="warn">${w}</div>`).join('')}${tip}
+ ${bar(R.E)}
+ <div style="overflow-x:auto"><table class="tl" style="margin-top:12px"><tr><th>von</th><th>bis</th><th class="num">Dauer</th><th>Tätigkeit</th><th class="num">Lenkzeit seit Pause</th><th class="num">Tageslenkzeit</th></tr>
+ ${R.E.map(e=>`<tr><td>${dlabel(e.a)}</td><td>${dlabel(e.b)}</td><td class="num">${hm(e.len)} h</td><td class="${e.k}">${esc(e.txt)}</td><td class="num">${e.k==='dr'?hm(e.dSince)+' h':''}</td><td class="num">${e.k==='dr'?hm(e.day)+' h':''}</td></tr>`).join('')}</table></div>
+ <div class="box blue">Beispiel-Rechnung Fahrzeit: ${S.filter(s=>s.k==='fahrt').map(s=>`${f(s.km,0)} km : ${f(s.v,0)} km/h = ${f(s.km/s.v,2)} h = ${hm(s.km/s.v*60)} h`).join(' · ')||'–'}</div>`;}
+['t0','d0','soll','ext','extN','red','redN','arbzg','sonn'].forEach(i=>$('#'+i).oninput=calc);
+(()=>{const d=new Date();const dw=d.getDay();const add=(8-dw)%7||7;d.setDate(d.getDate()+add);$('#d0').value=d.toISOString().slice(0,10)})();
+S=EXS.map(o=>({...o}));drawS();calc();
+
+// ---------- Wochencheck
+const DAYS=['Mo','Di','Mi','Do','Fr','Sa','So'];const WDEF=[10,9,10,9.5,6,0,0];
+$('#wdays').innerHTML=DAYS.map((d,i)=>`<div class="fld"><label>${d} (h)</label><input id="w${i}" value="${String(WDEF[i]).replace('.',',')}"></div>`).join('');
+const ph=s=>{s=String(s).trim();if(s.includes(':')){const [h,m]=s.split(':');return (+h||0)+(+m||0)/60}return parseFloat(s.replace(',','.'))||0};
+function week(){const v=ph($('#wv').value),d=DAYS.map((_,i)=>ph($('#w'+i).value)),s=d.reduce((a,b)=>a+b,0);
+ const long=d.filter(x=>x>9+1e-9).length,over=d.filter(x=>x>10+1e-9).length,dw=v+s;
+ const L=[[s<=56,`Wochenlenkzeit ${hm(s*60)} h ${s<=56?'≤':'>'} 56 h`],[dw<=90,`Doppelwoche ${hm(v*60)} + ${hm(s*60)} = ${hm(dw*60)} h ${dw<=90?'≤':'>'} 90 h`],[long<=2,`${long} Tag(e) über 9 h (erlaubt: 2)`],[over===0,over?`${over} Tag(e) über 10 h – unzulässig`:'kein Tag über 10 h']];
+ $('#wout').innerHTML=L.map(([ok,t])=>`<div class="${ok?'okbox':'warn'}">${ok?'✔':'✘'} ${t}</div>`).join('')+`<div class="box">Höchstens noch in der Folgewoche: ${hm(Math.max(0,Math.min(56,90-s))*60)} h (90 h − ${hm(s*60)} h, höchstens 56 h).</div>`}
+$$('#v-week input').forEach(e=>e.oninput=week);week();
+
+// ---------- Übung
+let TK=null;
+function newTask(){const km=rnd(380,760,10),v=pick([60,65,70,75,80]),l1=pick([30,45,60,90]),l2=pick([30,45,60]),h=rnd(4,8),mi=pick([0,15,30,45]);
+ const ext=Math.random()<0.4;const steps=[{k:'arbeit',t:'Beladen',min:l1},{k:'fahrt',t:'Fahrt',km,v},{k:'arbeit',t:'Entladen',min:l2}];
+ const st=new Date(2027,0,12,h,mi);const R=plan(steps,st,{ext,extN:2,red:false,redN:0,arbzg:false,sonn:false});TK={R,steps,st};
+ $('#task').innerHTML=`<div class="q">Arbeitsbeginn ${clock(st)} Uhr mit ${l1} Min. Beladen, danach ${km} km Fahrt mit Ø ${v} km/h, am Ziel ${l2} Min. Entladen.<br>Lenkzeitverlängerung auf 10 h: <b>${ext?'erlaubt':'nicht mehr möglich'}</b>.
+ <div class="ans">a) reine Fahrzeit (h:mm) <input id="a1" placeholder="z. B. 8:15"></div>
+ <div class="ans">b) Ankunft am Ziel (Uhrzeit hh:mm) <input id="a2" placeholder="z. B. 16:30"> <select id="a3" style="width:auto"><option value="0">am selben Tag</option><option value="1">am nächsten Tag</option></select></div></div>`;$('#fb').innerHTML='';}
+const pt=s=>{const m=String(s).trim().match(/^(\d{1,2})[:.,](\d{2})$/);return m?(+m[1])*60+(+m[2]):NaN};
+$('#chk').onclick=()=>{const R=TK.R,fz=Math.round(TK.steps[1].km/TK.steps[1].v*60),a=R.arr,off=a.getDate()-TK.st.getDate();
+ const ok1=pt($('#a1').value)===fz,ok2=pt($('#a2').value)===a.getHours()*60+a.getMinutes()&&+$('#a3').value===off;
+ $('#fb').innerHTML=`<div class="${ok1?'okbox':'warn'}">Fahrzeit: ${ok1?'richtig ✔':'noch nicht richtig'}</div><div class="${ok2?'okbox':'warn'}">Ankunft: ${ok2?'richtig ✔':'noch nicht richtig'}</div>`};
+$('#sol').onclick=()=>{const R=TK.R,s=TK.steps[1];$('#fb').innerHTML=`<div class="way">Fahrzeit ${s.km} km : ${s.v} km/h = ${f(s.km/s.v,2)} h = ${hm(s.km/s.v*60)} h
+${R.E.map(e=>`${clock(e.a)} – ${clock(e.b)}  ${e.txt} (${hm(e.len)} h)`).join('\n')}
+Ankunft: ${dlabel(R.arr)}</div>`};
+$('#new').onclick=newTask;newTask();
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seefracht-Rechner · RFS Spedition</title>
+<style>
+
+:root{--navy:#16324f;--navy2:#24527e;--acc:#e07a1f;--bg:#f3f5f8;--ink:#1d2733;--mut:#5d6b7a;--ok:#2e7d32;--bad:#c62828;--line:#d9e0e8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--navy);color:#fff;padding:14px 18px}
+header small{opacity:.8;display:block;font-size:.78rem}
+header h1{margin:4px 0 0;font-size:1.35rem}
+nav{display:flex;gap:6px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;overflow-x:auto}
+nav button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:20px;font-size:.95rem;cursor:pointer;white-space:nowrap;color:var(--ink)}
+nav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px;color:var(--navy)}
+.pos{display:grid;grid-template-columns:1.6fr .8fr .9fr .9fr .9fr auto;gap:8px;align-items:end;border-bottom:1px dashed var(--line);padding:8px 0}
+.pos label{font-size:.75rem;color:var(--mut);display:block}
+input,select{width:100%;font-size:1rem;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.custom{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.x{border:0;background:#fde8e8;color:var(--bad);border-radius:6px;padding:9px 12px;cursor:pointer;font-size:1rem}
+.btn{border:0;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:.95rem;cursor:pointer}
+.btn.sec{background:#e8eef5;color:var(--navy)}
+.grid2{display:grid;gap:12px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.pos{grid-template-columns:1fr 1fr}.pos .x{grid-column:span 2}}
+.big{font-size:2.2rem;font-weight:700;color:var(--navy)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi div{background:#f4f7fb;border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:1.3rem;color:var(--navy)}
+.kpi span{font-size:.8rem;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:#eef2f7}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{border-left:4px solid var(--acc);background:#fff7ef;padding:10px 12px;border-radius:6px;margin-top:10px;font-size:.92rem}
+.box.blue{border-color:var(--navy2);background:#eef4fb}
+.way{font-family:ui-monospace,Consolas,monospace;font-size:.9rem;background:#f7f9fb;border-radius:8px;padding:10px;white-space:pre-wrap}
+svg{width:100%;height:auto;display:block}
+.hidden{display:none}
+footer{text-align:center;color:var(--mut);font-size:.78rem;padding:20px}
+.fb{margin-top:8px}
+.row{display:grid;gap:8px;align-items:end;border-bottom:1px dashed var(--line);padding:8px 0}
+.row label,.fld label{font-size:.75rem;color:var(--mut);display:block}
+.r6{grid-template-columns:repeat(5,1fr) auto}
+.r5{grid-template-columns:1.6fr 1fr .8fr 1.4fr auto}
+@media(max-width:700px){.r6,.r5{grid-template-columns:1fr 1fr}.row .x{grid-column:span 2}}
+.flds{display:grid;gap:10px;align-items:end;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:.93rem}
+.chk input{width:auto;margin-top:3px}
+.tl td.dr{background:#e8f1fb}.tl td.pa{background:#e9f7ea}.tl td.ru{background:#f1ecf9}.tl td.ar{background:#fff4e5}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.78rem;background:#eef2f7;color:var(--navy)}
+.warn{border-left:4px solid var(--bad);background:#fdecec;padding:8px 12px;border-radius:6px;margin-top:8px;font-size:.92rem}
+.okbox{border-left:4px solid var(--ok);background:#eaf6eb;padding:8px 12px;border-radius:6px;margin-top:8px;font-size:.92rem}
+tr.sel td{background:#eaf6eb;font-weight:600}
+.num{text-align:right;white-space:nowrap}
+.q{background:#f7f9fb;border-radius:10px;padding:12px;margin:10px 0}
+.q .ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.q .ans input{max-width:180px}
+.bar{display:flex;height:26px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin-top:10px}
+.bar div{height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+
+</style>
+</head>
+<body>
+<header>
+  <small>Robert-Franck-Schule · Kaufmann/Kauffrau für Spedition und Logistikdienstleistung · LF 5 · 2. AJ · Einheit 2-20-3</small>
+  <h1>Seefracht-Rechner (LCL und FCL)</h1>
+</header>
+<nav>
+  <button data-v="calc" class="on">Rechner</button>
+  <button data-v="train">Übungsmodus</button>
+  <button data-v="info">So wird gerechnet</button>
+</nav>
+<main>
+
+<section id="v-calc">
+ <div class="card">
+  <h2>1 Art der Verschiffung</h2>
+  <div class="flds">
+   <div class="fld"><label>Verschiffung</label><select id="mode"><option value="lcl">LCL – Stückgut im Sammelcontainer (W/M)</option><option value="fcl">FCL – ganzer Container (FAK)</option></select></div>
+   <div class="fld"><label>Umrechnungskurs: 1 € = … USD</label><input id="kurs" type="number" step="any" value="1.16"></div>
+  </div>
+  <p style="font-size:.8rem;color:var(--mut);margin:6px 0 0">Kurs aus der Aufgabe übernehmen. Umgerechnet wird je Position: USD-Betrag : Kurs = €.</p>
+ </div>
+
+ <div class="card" id="lclBox">
+  <h2>2 Sendung (LCL)</h2>
+  <div id="pos"></div>
+  <p><button class="btn sec" id="add">+ Position</button></p>
+  <div class="flds">
+   <div class="fld"><label>Grundrate je frt</label><input id="rate" type="number" step="any" value="72"></div>
+   <div class="fld"><label>Währung</label><select id="rateC"><option>USD</option><option>EUR</option></select></div>
+   <div class="fld"><label>Ratenart</label><select id="rateT"><option value="wm">W/M (höherer Wert aus t und m³)</option><option value="w">Gewichtsrate (je t)</option><option value="m">Maßrate (je m³)</option></select></div>
+   <div class="fld"><label>Mindestfracht (gleiche Währung, 0 = keine)</label><input id="minf" type="number" step="any" value="180"></div>
+   <div class="fld"><label>Rabatt auf Grundfracht (%)</label><input id="rab" type="number" step="any" value="0"></div>
+  </div>
+ </div>
+
+ <div class="card hidden" id="fclBox">
+  <h2>2 Container (FCL)</h2>
+  <div class="flds">
+   <div class="fld"><label>Anzahl Container</label><input id="cn" type="number" min="1" value="1"></div>
+   <div class="fld"><label>Containertyp</label><select id="ct"><option>20' DV</option><option selected>40' DV</option><option>40' HC</option></select></div>
+   <div class="fld"><label>FAK je Container</label><input id="fak" type="number" step="any" value="1450"></div>
+   <div class="fld"><label>Währung</label><select id="fakC"><option>USD</option><option>EUR</option></select></div>
+   <div class="fld"><label>Rabatt auf Grundfracht (%)</label><input id="rabF" type="number" step="any" value="0"></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>3 Zuschläge und Nebenkosten</h2>
+  <div id="zus"></div>
+  <p><button class="btn sec" id="addZ">+ Position</button> <button class="btn sec" id="exZ">Beispiel laden</button></p>
+ </div>
+ <div class="card" id="out"></div>
+</section>
+
+<section id="v-train" class="hidden">
+ <div class="card">
+  <h2>Übungsmodus (LCL, W/M)</h2>
+  <p>Berechnen Sie Frachttonnen, Seefracht und Gesamtbetrag. frt mit drei Nachkommastellen, Beträge mit zwei.</p>
+  <div id="task"></div>
+  <p><button class="btn" id="chk">Prüfen</button> <button class="btn sec" id="sol">Lösung zeigen</button> <button class="btn sec" id="new">Neue Aufgabe</button></p>
+  <div id="fb"></div>
+ </div>
+</section>
+
+<section id="v-info" class="hidden">
+ <div class="card">
+  <h2>So wird die Seefracht berechnet</h2>
+  <table>
+   <tr><th>Begriff</th><th>Regel</th></tr>
+   <tr><td>Frachttonne (frt)</td><td>1 frt = 1 t (1.000 kg) <b>oder</b> 1 m³. Bei <b>W/M</b> („in Reeders Wahl“) gilt der höhere Wert.</td></tr>
+   <tr><td>„Wie viel mal messend“</td><td>m³ : t. Über 1 → Abrechnung nach Maß (Leichtgut), unter 1 → nach Gewicht (Schwergut).</td></tr>
+   <tr><td>Mindestfracht</td><td>Ist die Fracht niedriger als die Mindestfracht (oft 1 frt), gilt die Mindestfracht.</td></tr>
+   <tr><td>FAK</td><td>Freight All Kinds: Pauschale je Container, unabhängig von der Ware (FCL).</td></tr>
+   <tr><td>BAF / CAF</td><td>Bunker Adjustment Factor (Treibstoff) und Currency Adjustment Factor (Währung) – je frt, je Container oder in % der Grundfracht laut Angebot.</td></tr>
+   <tr><td>THC, ISPS, B/L-Gebühr</td><td>Terminal Handling Charges (Umschlag im Hafen), Sicherheitszuschlag für Hafenanlagen, Gebühr für das Konnossement.</td></tr>
+   <tr><td>FAC / Rabatt</td><td>Forwarding Agent Commission: Rabatt für den Spediteur, meist 2,5 % der Grundfracht.</td></tr>
+   <tr><td>Währung</td><td>Kurs „1 € = 1,16 USD“: USD-Betrag : 1,16 = €-Betrag.</td></tr>
+  </table>
+  <div class="box"><b>Stolperstein Prozentzuschläge:</b> Lesen Sie genau, worauf sich ein Prozentzuschlag bezieht – auf die Grundfracht oder auf Grundfracht + vorherige Zuschläge. Der Rechner kann beides; wählen Sie die Basis wie im Angebot.</div>
+  <div class="box blue"><b>Haftung:</b> Verfrachter nach § 504 HGB (Haager/Visby-Regeln): 666,67 SZR je Stück oder Einheit oder 2 SZR je kg – der höhere Betrag. Siehe Werkzeug „Haftungsrechner“.</div>
+ </div>
+</section>
+</main>
+<footer>Lernwerkzeug für den Unterricht · Robert-Franck-Spedition GmbH &amp; Co. KG ist ein fiktives Modellunternehmen · Raten sind Beispielwerte · Es werden keine Daten gespeichert · So</footer>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const f=(n,d=2)=>(isFinite(n)?n:0).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur=n=>f(n,2)+' €';
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const r3=n=>Math.round((n+Number.EPSILON)*1000)/1000;
+const val=el=>{const v=parseFloat(String(el.value).replace(',','.'));return isFinite(v)?v:0};
+const V=id=>val(document.getElementById(id));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rnd=(a,b,st=1)=>a+Math.floor(Math.random()*((b-a)/st+1))*st;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const near=(a,b,t=0.011)=>Math.abs(a-b)<=t;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$$('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+b.dataset.v));window.scrollTo(0,0)});
+
+let P=[{n:3,l:120,b:80,h:150,kg:420}];
+const BAS={pausch:'pauschal',frt:'je frt',cont:'je Container',pg:'% der Grundfracht',pz:'% der Zwischensumme (Grundfracht + vorherige Zuschläge)'};
+let Z=[];
+const EXZ={lcl:[{t:'BAF',a:16,c:'USD',b:'frt'},{t:'CAF',a:5,c:'USD',b:'pg'},{t:'CFS-Gebühr',a:20,c:'USD',b:'frt'},{t:'THC Hamburg',a:9.5,c:'EUR',b:'frt'},{t:'ISPS',a:18,c:'EUR',b:'pausch'},{t:'B/L-Gebühr',a:55,c:'EUR',b:'pausch'}],
+ fcl:[{t:'BAF',a:380,c:'USD',b:'cont'},{t:'ETS-Zuschlag',a:95,c:'EUR',b:'cont'},{t:'THC Hamburg',a:260,c:'EUR',b:'cont'},{t:'ISPS Hamburg',a:18,c:'EUR',b:'pausch'},{t:'B/L-Gebühr',a:55,c:'EUR',b:'pausch'},{t:'Vorlauf Lkw',a:980,c:'EUR',b:'pausch'}]};
+const mode=()=>$('#mode').value;
+function drawPos(){$('#pos').innerHTML=P.map((p,i)=>`<div class="row r6">
+ <div><label>Anzahl</label><input data-i="${i}" data-k="n" type="number" min="1" value="${p.n}"></div>
+ <div><label>Länge (cm)</label><input data-i="${i}" data-k="l" type="number" step="any" value="${p.l}"></div>
+ <div><label>Breite (cm)</label><input data-i="${i}" data-k="b" type="number" step="any" value="${p.b}"></div>
+ <div><label>Höhe (cm)</label><input data-i="${i}" data-k="h" type="number" step="any" value="${p.h}"></div>
+ <div><label>Gewicht je Stück (kg)</label><input data-i="${i}" data-k="kg" type="number" step="any" value="${p.kg}"></div>
+ <button class="x" data-del="${i}">✕</button></div>`).join('');
+ $$('#pos input').forEach(e=>e.oninput=()=>{P[e.dataset.i][e.dataset.k]=val(e);calc()});
+ $$('#pos [data-del]').forEach(e=>e.onclick=()=>{P.splice(+e.dataset.del,1);if(!P.length)P.push({n:1,l:0,b:0,h:0,kg:0});drawPos();calc()});}
+function drawZ(){$('#zus').innerHTML=Z.map((z,i)=>`<div class="row r5">
+ <div><label>Bezeichnung</label><input data-i="${i}" data-k="t" value="${esc(z.t)}"></div>
+ <div><label>Betrag / Prozent</label><input data-i="${i}" data-k="a" type="number" step="any" value="${z.a}"></div>
+ <div><label>Währung</label><select data-i="${i}" data-k="c"><option ${z.c==='USD'?'selected':''}>USD</option><option ${z.c==='EUR'?'selected':''}>EUR</option></select></div>
+ <div><label>Basis</label><select data-i="${i}" data-k="b">${Object.entries(BAS).filter(([k])=>!(k==='frt'&&mode()==='fcl')&&!(k==='cont'&&mode()==='lcl')).map(([k,t])=>`<option value="${k}" ${z.b===k?'selected':''}>${t}</option>`).join('')}</select></div>
+ <button class="x" data-del="${i}">✕</button></div>`).join('')||'<p>Keine Zuschläge.</p>';
+ $$('#zus input,#zus select').forEach(e=>e.oninput=()=>{const z=Z[e.dataset.i];z[e.dataset.k]=e.dataset.k==='a'?val(e):e.value;calc()});
+ $$('#zus [data-del]').forEach(e=>e.onclick=()=>{Z.splice(+e.dataset.del,1);drawZ();calc()});}
+$('#add').onclick=()=>{P.push({n:1,l:100,b:100,h:100,kg:300});drawPos();calc()};
+$('#addZ').onclick=()=>{Z.push({t:'Zuschlag',a:0,c:'EUR',b:'pausch'});drawZ();calc()};
+$('#exZ').onclick=()=>{Z=EXZ[mode()].map(o=>({...o}));drawZ();calc()};
+$('#mode').oninput=()=>{$('#lclBox').classList.toggle('hidden',mode()!=='lcl');$('#fclBox').classList.toggle('hidden',mode()!=='fcl');Z=EXZ[mode()].map(o=>({...o}));drawZ();calc()};
+
+function see(o){ // o: {mode,pos,rate,rateC,rateT,minf,rab,cn,fak,fakC,Z,kurs}
+ const L=[];let t=0,m3=0,frt=0,mm=0,gf,gc,gtxt;
+ if(o.mode==='lcl'){
+  t=o.pos.reduce((s,p)=>s+p.n*p.kg,0)/1000; m3=o.pos.reduce((s,p)=>s+p.n*p.l*p.b*p.h,0)/1e6;
+  t=r3(t);m3=r3(m3); mm=t?m3/t:0;
+  frt=o.rateT==='w'?t:o.rateT==='m'?m3:Math.max(t,m3);
+  gf=r2(frt*o.rate);gc=o.rateC;gtxt=`${f(frt,3)} frt × ${f(o.rate,2)} ${gc}`;
+  if(o.minf>0&&gf<o.minf){gf=o.minf;gtxt+=' → Mindestfracht'}
+ }else{gf=r2(o.cn*o.fak);gc=o.fakC;gtxt=`${o.cn} × ${f(o.fak,2)} ${gc} (FAK)`}
+ L.push({t:'Grundfracht',calc:gtxt,amt:gf,c:gc});
+ let base=gf,zw=gf;
+ if(o.rab>0){const r=-r2(gf*o.rab/100);L.push({t:'Rabatt',calc:`${f(o.rab,2)} % von ${f(gf,2)} ${gc}`,amt:r,c:gc});base=gf+r;zw=base}
+ o.Z.forEach(z=>{let amt=0,cx='';
+  if(z.b==='pausch'){amt=z.a;cx='pauschal'}
+  else if(z.b==='frt'){amt=r2(frt*z.a);cx=`${f(frt,3)} frt × ${f(z.a,2)} ${z.c}`}
+  else if(z.b==='cont'){amt=r2(o.cn*z.a);cx=`${o.cn} × ${f(z.a,2)} ${z.c}`}
+  else if(z.b==='pg'){amt=r2(base*z.a/100);cx=`${f(z.a,2)} % von ${f(base,2)} ${gc}`;z={...z,c:gc}}
+  else if(z.b==='pz'){amt=r2(zw*z.a/100);cx=`${f(z.a,2)} % von ${f(zw,2)} ${gc}`;z={...z,c:gc}}
+  L.push({t:z.t,calc:cx,amt,c:z.c});
+  if(z.c===gc&&z.b!=='pausch')zw=r2(zw+amt);
+ });
+ L.forEach(l=>l.eur=l.c==='EUR'?l.amt:r2(l.amt/o.kurs));
+ const sum=c=>r2(L.filter(l=>l.c===c).reduce((s,l)=>s+l.amt,0));
+ return {L,t,m3,frt,mm,usd:sum('USD'),eurOnly:sum('EUR'),total:r2(L.reduce((s,l)=>s+l.eur,0))};
+}
+function inp(){return {mode:mode(),pos:P,rate:V('rate'),rateC:$('#rateC').value,rateT:$('#rateT').value,minf:V('minf'),rab:mode()==='lcl'?V('rab'):V('rabF'),cn:Math.max(1,V('cn')),fak:V('fak'),fakC:$('#fakC').value,Z,kurs:V('kurs')||1}}
+function calc(){const o=inp(),R=see(o);
+ $('#out').innerHTML=`<h2>Ergebnis</h2>
+ ${o.mode==='lcl'?`<div class="kpi"><div><b>${f(R.t,3)} t</b><span>Gewicht</span></div><div><b>${f(R.m3,3)} m³</b><span>Volumen</span></div>
+ <div><b>${f(R.mm,2)}</b><span>mal messend → ${R.mm>1?'Leichtgut (Maß)':'Schwergut (Gewicht)'}</span></div><div><b>${f(R.frt,3)} frt</b><span>Frachttonnen (${o.rateT==='wm'?'W/M':o.rateT==='w'?'Gewicht':'Maß'})</span></div>
+ <div><b>${eur(R.total)}</b><span>Gesamtbetrag in €</span></div></div>`:`<div class="kpi"><div><b>${o.cn} × ${$('#ct').value}</b><span>Container</span></div><div><b>${eur(R.total)}</b><span>Gesamtbetrag in €</span></div></div>`}
+ <div style="overflow-x:auto"><table style="margin-top:12px"><tr><th>Position</th><th>Rechnung</th><th class="num">Betrag</th><th class="num">€</th></tr>
+ ${R.L.map(l=>`<tr><td>${esc(l.t)}</td><td>${l.calc}</td><td class="num">${f(l.amt,2)} ${l.c}</td><td class="num">${f(l.eur,2)}</td></tr>`).join('')}
+ <tr><th colspan="2">Summe</th><th class="num">${R.usd?f(R.usd,2)+' USD<br>':''}${f(R.eurOnly,2)} EUR</th><th class="num">${eur(R.total)}</th></tr></table></div>
+ <div class="box">USD-Beträge werden je Position umgerechnet (Betrag : ${f(o.kurs,4)}) und auf Cent gerundet. Rechnet die Aufgabe erst die USD-Summe um, kann das Ergebnis um wenige Cent abweichen.</div>
+ ${o.mode==='lcl'?`<div class="box blue">Kontrolle: frt = höherer Wert aus ${f(R.t,3)} t und ${f(R.m3,3)} m³. Gewicht in t = kg : 1.000; Volumen in m³ = cm³ : 1.000.000.</div>`:''}`;}
+['kurs','rate','rateC','rateT','minf','rab','cn','ct','fak','fakC','rabF'].forEach(i=>$('#'+i).oninput=calc);
+drawPos();Z=EXZ.lcl.map(o=>({...o}));drawZ();calc();
+
+// ---------- Übung
+let TK=null;
+function newTask(){const pos=[{n:rnd(1,6),l:rnd(80,140,10),b:rnd(60,120,10),h:rnd(60,180,10),kg:rnd(80,900,10)}];
+ const o={mode:'lcl',pos,rate:rnd(60,160),rateC:'USD',rateT:'wm',minf:0,rab:0,cn:1,fak:0,fakC:'USD',kurs:pick([1.08,1.12,1.16,1.18]),
+  Z:[{t:'BAF',a:rnd(10,30),c:'USD',b:'frt'},{t:'THC',a:pick([8,9.5,12]),c:'EUR',b:'frt'},{t:'ISPS',a:pick([15,18,20]),c:'EUR',b:'pausch'}]};
+ TK={o,R:see(o)};const p=pos[0];
+ $('#task').innerHTML=`<div class="q">${p.n} Kisten je ${p.l} × ${p.b} × ${p.h} cm, je ${f(p.kg,0)} kg, LCL Hamburg → Halifax.<br>
+ Rate ${o.rate},00 USD W/M · BAF ${o.Z[0].a},00 USD je frt · THC ${f(o.Z[1].a)} € je frt · ISPS ${f(o.Z[2].a)} € pauschal · Kurs 1 € = ${f(o.kurs,2)} USD
+ <div class="ans">a) Frachttonnen (frt) <input id="a1" inputmode="decimal"></div>
+ <div class="ans">b) Seefracht (USD) <input id="a2" inputmode="decimal"></div>
+ <div class="ans">c) Gesamtbetrag (€) <input id="a3" inputmode="decimal"></div></div>`;$('#fb').innerHTML='';}
+const pv=id=>{const e=$(id);return e.value.trim()!==''?parseFloat(e.value.replace(/\./g,'').replace(',','.')):NaN};
+$('#chk').onclick=()=>{const R=TK.R,c=[[pv('#a1'),R.frt,'Frachttonnen',0.0011],[pv('#a2'),R.L[0].amt,'Seefracht',0.011],[pv('#a3'),R.total,'Gesamtbetrag',0.05]];
+ $('#fb').innerHTML=c.map(([a,s,t,tol])=>`<div class="${near(a,s,tol)?'okbox':'warn'}">${t}: ${isNaN(a)?'keine Eingabe':near(a,s,tol)?'richtig ✔':'noch nicht richtig'}</div>`).join('')};
+$('#sol').onclick=()=>{const R=TK.R;$('#fb').innerHTML=`<div class="way">Gewicht ${f(R.t,3)} t · Volumen ${f(R.m3,3)} m³ → ${f(R.frt,3)} frt (${R.m3>R.t?'Maß':'Gewicht'})
+${R.L.map(l=>`${l.t}: ${l.calc} = ${f(l.amt,2)} ${l.c}${l.c==='USD'?` = ${eur(l.eur)}`:''}`).join('\n')}
+Gesamt ${eur(R.total)}</div>`};
+$('#new').onclick=newTask;newTask();
+</script>
+</body>
+</html>
